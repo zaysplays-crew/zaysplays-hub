@@ -24,7 +24,7 @@ npm run dev:demo     # → http://localhost:5173, fake members, no setup needed
 
 `npm run dev:demo` runs with made-up members and nothing is saved.
 - Use the yellow **"Pretend to be"** bar to switch between fake members (Crew, Trusted, OG, Regular, New, and a too-new account).
-- Open it as a specific member: `/quests?as=demo-chai`, `?as=demo-platform4` (can view, can't post), or `?as=demo-fresh` (account too new).
+- Open it as a specific member: `/quests?as=demo-crew`, `?as=demo-platform4` (can view, can't post), or `?as=demo-fresh` (account too new).
 
 ### Real mode (Discord login)
 

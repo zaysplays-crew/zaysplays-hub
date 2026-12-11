@@ -20,7 +20,7 @@ export function Home(): ReactNode {
         <h2 id="home-sign-title">More is on the way.</h2>
         <p>
           The Side-Quest Board above is live and ready to use. The other pages on this site are
-          still being built. Pardon the dust (and the chai stains).
+          still being built. Check back soon.
         </p>
         <div className="home__sign-stripe stripes" aria-hidden="true" />
       </aside>

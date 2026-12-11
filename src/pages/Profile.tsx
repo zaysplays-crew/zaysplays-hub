@@ -1,6 +1,7 @@
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { LIMITS } from "../../shared/types";
+import { useConfirm } from "../components/ConfirmDialog";
 import { Gate } from "../components/Gate";
 import { useSession } from "../session/session";
 
@@ -15,6 +16,7 @@ export function Profile(): ReactNode {
 function ProfileForm(): ReactNode {
   const { me, mode, saveProfile, deleteAccount } = useSession();
   const navigate = useNavigate();
+  const confirm = useConfirm();
   const uid = useId();
   const [bio, setBio] = useState(me?.bio ?? "");
   const [portfolio, setPortfolio] = useState(me?.portfolioUrl ?? "");
@@ -32,7 +34,27 @@ function ProfileForm(): ReactNode {
   };
 
   const onDelete = async (): Promise<void> => {
-    if (!window.confirm("Delete your profile and every quest you posted? This can't be undone.")) return;
+    const sure = await confirm({
+      title: "Delete all your data?",
+      message: (
+        <>
+          <p>This permanently removes:</p>
+          <ul>
+            <li>your profile (bio and portfolio link)</li>
+            <li>every quest you've posted</li>
+            <li>all your logins on the board</li>
+          </ul>
+          <p>
+            <strong>This can't be undone.</strong> You can always come back by logging in again,
+            but nothing will be restored.
+          </p>
+        </>
+      ),
+      confirmLabel: "Yes, delete everything",
+      cancelLabel: "Keep my data",
+      tone: "danger",
+    });
+    if (!sure) return;
     const problem = await deleteAccount();
     if (problem) setMessage({ ok: false, text: problem });
     else navigate("/");
@@ -93,7 +115,7 @@ function ProfileForm(): ReactNode {
             Removes your profile, all your quests and your logins from the board. You can come back
             any time by logging in again.
           </p>
-          <button type="button" className="btn btn--ghost" onClick={() => void onDelete()}>
+          <button type="button" className="btn btn--danger-outline" onClick={() => void onDelete()}>
             Delete my data
           </button>
         </section>

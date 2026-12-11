@@ -8,6 +8,7 @@ import "./styles/global.css";
 import "./pages/pages.css";
 import { DemoSessionProvider } from "./demo/demo-session";
 import { LiveSessionProvider } from "./session/live-session";
+import { ConfirmProvider } from "./components/ConfirmDialog";
 import { Layout } from "./components/Layout";
 import { Home } from "./pages/Home";
 import { Board } from "./pages/Board";
@@ -25,6 +26,7 @@ const SessionProvider = import.meta.env.MODE === "demo" ? DemoSessionProvider : 
 createRoot(root).render(
   <StrictMode>
     <SessionProvider>
+      <ConfirmProvider>
       <BrowserRouter>
         <Routes>
           <Route element={<Layout />}>
@@ -37,6 +39,7 @@ createRoot(root).render(
           </Route>
         </Routes>
       </BrowserRouter>
+      </ConfirmProvider>
     </SessionProvider>
   </StrictMode>,
 );

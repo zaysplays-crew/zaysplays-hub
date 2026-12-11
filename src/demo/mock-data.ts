@@ -15,10 +15,10 @@ const posted = (daysAgo: number): Pick<Quest, "createdAt" | "expiresAt"> => ({
 
 export const DEMO_MEMBERS: Member[] = [
   {
-    id: "demo-chai",
-    displayName: "Cutting Chai Coder",
-    handle: "cuttingchai.dev",
-    bio: "Backend dev, part-time mod, full-time chai enthusiast. I review code faster than I review movies.",
+    id: "demo-crew",
+    displayName: "Crew Coder",
+    handle: "crewcoder.dev",
+    bio: "Backend dev and part-time mod. I review code faster than I review movies.",
     avatarHue: 32,
     accountCreatedAt: ago(2900),
     joinedServerAt: ago(2200),
@@ -146,7 +146,7 @@ export const DEMO_QUESTS: Quest[] = [
   {
     id: "q4",
     kind: "hiring",
-    authorId: "demo-chai",
+    authorId: "demo-crew",
     title: "Need a video editor for a 6-episode YouTube series",
     details:
       "Long-form, talking-head + B-roll. ~20 min per episode, footage ready. Paid per episode, timeline is flexible.",

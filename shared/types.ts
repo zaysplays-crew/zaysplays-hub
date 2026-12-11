@@ -78,5 +78,5 @@ export const LIMITS = {
   bio: 200,
   portfolioUrl: 200,
   /** Anti-spam: how many live cards one person can have at once. */
-  activeQuestsPerMember: 5,
+  activeQuestsPerMember: 2,
 } as const;

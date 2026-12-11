@@ -212,3 +212,41 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* Bottom row of the front: "Who's this?" on the left, a message shortcut on the right. */
+.quest__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.quest__foot .quest__flip {
+  margin-block: 0;
+}
+.quest__dm {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  border: var(--border);
+  border-radius: 50%;
+  background: var(--c-taxi);
+  color: var(--c-taxi-ink);
+  box-shadow: 2px 2px 0 var(--c-ink);
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+a.quest__dm:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--c-ink);
+}
+a.quest__dm:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 var(--c-ink);
+}
+span.quest__dm {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

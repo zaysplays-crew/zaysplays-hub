@@ -25,7 +25,7 @@ export function NewQuest(): ReactNode {
 }
 
 function NewQuestForm(): ReactNode {
-  const { me, myTrust, addQuest } = useSession();
+  const { me, myTrust, quests, addQuest } = useSession();
   const navigate = useNavigate();
   const uid = useId();
   const [kind, setKind] = useState<QuestKind>("looking");
@@ -39,6 +39,9 @@ function NewQuestForm(): ReactNode {
   const [saving, setSaving] = useState(false);
 
   if (!me || !myTrust) return null;
+
+  const liveMine = quests.filter((q) => q.authorId === me.id).length;
+  const full = liveMine >= LIMITS.activeQuestsPerMember;
 
   const now = new Date();
   const draft: Quest = {
@@ -164,12 +167,18 @@ function NewQuestForm(): ReactNode {
           Your card stays up for {QUEST_LIFETIME_DAYS} days, then quietly expires so the board stays
           fresh.
         </p>
+        {full && (
+          <p className="form-error" role="status">
+            You already have {liveMine} of {LIMITS.activeQuestsPerMember} live quests. Take one down
+            from the board to post a new one.
+          </p>
+        )}
         {error && (
           <p className="form-error" role="alert">
             {error}
           </p>
         )}
-        <button type="submit" className="btn btn--taxi" disabled={saving}>
+        <button type="submit" className="btn btn--taxi" disabled={saving || full}>
           {saving ? "Pinning…" : "Pin it to the board 📌"}
         </button>
       </form>

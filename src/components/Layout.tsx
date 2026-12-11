@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { useSession } from "../session/session";
+import { Avatar } from "./Avatar";
 import { TRUST_FAQ_PATH } from "./TrustPill";
 import "./Layout.css";
 
@@ -68,6 +69,7 @@ export function Layout(): ReactNode {
         </nav>
         {me && (
           <div className="whoami">
+            <Avatar member={me} size={36} />
             <span>
               Hi, <strong>{me.displayName}</strong>
             </span>
@@ -82,8 +84,8 @@ export function Layout(): ReactNode {
       </main>
       <footer className="site-footer container">
         <p>
-          Made with chai by members of the Zaysplays Discord community. An unofficial fan
-          community project, not affiliated with José Covaco.
+          Built by members of the Zaysplays Discord community. An unofficial fan community
+          project, not affiliated with José Covaco.
         </p>
         <p>
           Open source.{" "}

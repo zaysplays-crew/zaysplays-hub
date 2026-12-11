@@ -40,6 +40,19 @@ export function TrustFaq(): ReactNode {
       </section>
 
       <section className="panel">
+        <h2>Is it a rating of how good someone is?</h2>
+        <p>
+          Nope. A pill shows <em>time and involvement in the server</em>, not skill. A{" "}
+          <TierBadge tier={TIERS.new} /> member might be the best editor you'll ever hire. Still
+          do your own checks: ask for samples, agree on the details in writing, and{" "}
+          <strong>never pay a stranger the full amount up front</strong>.
+        </p>
+        <p>
+          Something sketchy? Tell a mod (<TierBadge tier={TIERS.crew} />) in the server.
+        </p>
+      </section>
+
+      <section className="panel">
         <h2>Who can see and post</h2>
         <ul>
           <li>
@@ -85,19 +98,6 @@ export function TrustFaq(): ReactNode {
             <dd>Your level comes from your highest Arcane level role.</dd>
           </div>
         </dl>
-      </section>
-
-      <section className="panel">
-        <h2>Is it a rating of how good someone is?</h2>
-        <p>
-          Nope. A pill shows <em>time and involvement in the server</em>, not skill. A 🌱 New
-          member might be the best editor you'll ever hire. Still do your own checks: ask for
-          samples, agree on the details in writing, and <strong>never pay a stranger the full
-          amount up front</strong>.
-        </p>
-        <p>
-          Something sketchy? Tell a mod (🛡️ Crew) in the server.
-        </p>
       </section>
 
       <p>

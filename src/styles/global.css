@@ -103,6 +103,21 @@ img {
   background: var(--c-taxi);
   color: var(--c-taxi-ink);
 }
+/* Solid red: the "yes, do it" button for things that can't be undone. */
+.btn--danger {
+  background: var(--c-red);
+  color: #fff;
+}
+/* Red outline for a risky action that sits on a light (paper) panel. */
+.btn--danger-outline {
+  background: var(--c-paper);
+  color: var(--c-red);
+  border-color: var(--c-red);
+  box-shadow: 4px 4px 0 var(--c-red);
+}
+.btn--danger-outline:hover {
+  box-shadow: 5px 5px 0 var(--c-red);
+}
 .btn--ghost {
   background: transparent;
   color: var(--c-on-wall);

@@ -9,7 +9,7 @@ import { SessionContext, trustFor, type Session } from "../session/session";
 import { DEMO_MEMBERS, DEMO_QUESTS } from "./mock-data";
 
 export function DemoSessionProvider({ children }: { children: ReactNode }): ReactNode {
-  // Demo links can pre-pick a member: /quests?as=demo-chai
+  // Demo links can pre-pick a member: /quests?as=demo-crew
   const [meId, setMeId] = useState<string | null>(() => {
     const as = new URLSearchParams(window.location.search).get("as");
     return DEMO_MEMBERS.some((m) => m.id === as) ? as : null;

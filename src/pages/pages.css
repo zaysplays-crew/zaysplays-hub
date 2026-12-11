@@ -108,11 +108,29 @@
 }
 
 .filters {
+  display: grid;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+.filters__row {
   display: flex;
   flex-wrap: wrap;
   gap: var(--sp-3);
-  align-items: center;
-  margin-bottom: var(--sp-3);
+  align-items: flex-end;
+}
+.filters__select {
+  display: grid;
+  gap: var(--sp-1);
+  flex: 1 1 9rem;
+  max-width: 14rem;
+  min-width: 0;
+}
+.filters__select > span {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-on-wall-muted);
 }
 .filters__tabs {
   display: flex;
@@ -149,11 +167,6 @@
 }
 .filters__field > * {
   min-width: 0;
-}
-.filters__field--select {
-  flex: 0 1 auto;
-  font-size: var(--fs-sm);
-  color: var(--c-on-wall-muted);
 }
 .filters input,
 .filters select {
@@ -388,4 +401,22 @@
 }
 .profile__danger p {
   margin-block: var(--sp-2) var(--sp-4);
+}
+
+/* Small text-style button used inline (e.g. "Clear filters"). */
+.link-btn {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--c-taxi);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.link-btn:focus-visible {
+  outline-offset: 4px;
 }

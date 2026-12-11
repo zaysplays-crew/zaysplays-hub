@@ -10,6 +10,15 @@ import "./QuestCard.css";
 
 const DAY = 86_400_000;
 
+/** A plain speech bubble: "send a message". */
+function MessageIcon(): ReactNode {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d="M21 11.5a8.4 8.4 0 0 1-8.8 8.3 9 9 0 0 1-3.4-.7L3.5 20.5l1.6-4.6A8 8 0 0 1 3.5 11.5 8.5 8.5 0 0 1 12 3.2a8.5 8.5 0 0 1 9 8.3Z" />
+    </svg>
+  );
+}
+
 function daysLeft(expiresAt: string): number {
   return Math.max(0, Math.ceil((new Date(expiresAt).getTime() - Date.now()) / DAY));
 }
@@ -30,7 +39,9 @@ export function QuestCard({
   /** Given only when the viewer may take this card down (their own, or staff). */
   onRemove?: () => void;
 }): ReactNode {
-  const demo = useSession().mode === "demo";
+  const { mode, me } = useSession();
+  const demo = mode === "demo";
+  const isMine = me?.id === author.id;
   const [flipped, setFlipped] = useState(false);
   const toBackBtn = useRef<HTMLButtonElement>(null);
   const toFrontBtn = useRef<HTMLButtonElement>(null);
@@ -75,9 +86,33 @@ export function QuestCard({
             <span className="quest__by-name">{author.displayName}</span>
             <TrustPill trust={trust} name={author.displayName} />
           </div>
-          <button ref={toBackBtn} type="button" className="quest__flip" onClick={() => flip(true)}>
-            Who's this? <span aria-hidden="true">↻</span>
-          </button>
+          <div className="quest__foot">
+            <button ref={toBackBtn} type="button" className="quest__flip" onClick={() => flip(true)}>
+              Who's this? <span aria-hidden="true">↻</span>
+            </button>
+            {!isMine &&
+              (demo ? (
+                <span
+                  className="quest__dm"
+                  role="img"
+                  aria-label="Message (not available for demo members)"
+                  title="Demo member: no real Discord account"
+                >
+                  <MessageIcon />
+                </span>
+              ) : (
+                <a
+                  className="quest__dm"
+                  href={`https://discord.com/users/${author.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Message ${author.displayName} on Discord (opens Discord)`}
+                  title="Message on Discord"
+                >
+                  <MessageIcon />
+                </a>
+              ))}
+          </div>
         </div>
 
         {/* ── BACK: the person ───────────────────────── */}
