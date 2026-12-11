@@ -1,0 +1,141 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--c-wall);
+  background-image: radial-gradient(var(--c-wall-dot) 1px, transparent 1.5px);
+  background-size: 22px 22px;
+  color: var(--c-on-wall);
+  font-family: var(--font-body);
+  font-size: var(--fs-md);
+  line-height: 1.55;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  line-height: 1.1;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+:focus-visible {
+  outline: 3px solid var(--c-taxi);
+  outline-offset: 3px;
+  border-radius: var(--r-sm);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.container {
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* ── Buttons ─────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: var(--tap);
+  padding: var(--sp-2) var(--sp-4);
+  border: var(--border);
+  border-radius: var(--r-sm);
+  background: var(--c-paper);
+  color: var(--c-ink);
+  font: 700 var(--fs-sm) / 1.2 var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: var(--shadow-pop);
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+.btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 var(--c-ink);
+}
+.btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--c-ink);
+}
+.btn[disabled],
+.btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: var(--shadow-pop);
+}
+.btn--taxi {
+  background: var(--c-taxi);
+  color: var(--c-taxi-ink);
+}
+.btn--ghost {
+  background: transparent;
+  color: var(--c-on-wall);
+  border-color: var(--c-on-wall-muted);
+  box-shadow: none;
+}
+.btn--ghost:hover {
+  box-shadow: none;
+  border-color: var(--c-taxi);
+}
+
+/* Paper panel used for notices / forms */
+.panel {
+  background: var(--c-paper);
+  color: var(--c-ink);
+  border: var(--border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-pop-lg);
+  padding: var(--sp-5);
+}
+.panel h2 {
+  font-size: var(--fs-xl);
+  margin-bottom: var(--sp-3);
+}
+.panel p + p {
+  margin-top: var(--sp-3);
+}
+
+/* Hazard stripe, kaali-peeli style */
+.stripes {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--c-taxi) 0 14px,
+    var(--c-ink) 14px 28px
+  );
+}

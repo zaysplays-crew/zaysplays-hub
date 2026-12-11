@@ -1,0 +1,89 @@
+/*
+ * Design tokens: the ONLY place raw colours, sizes and timings live.
+ * Theme: Mumbai kaali-peeli (taxi yellow + black) on a dark wall,
+ * with quest cards pinned up like posters.
+ */
+:root {
+  /* Colour */
+  --c-wall: #23201b;
+  --c-wall-2: #2e2a23;
+  --c-wall-dot: #3a352c;
+  --c-on-wall: #f4efe4;
+  --c-on-wall-muted: #c9c0ad;
+
+  --c-paper: #fff8ea;
+  --c-paper-2: #f3e8cf;
+  --c-ink: #1a1712;
+  --c-ink-muted: #574f42;
+  --c-line: #d9ccb0;
+
+  --c-taxi: #ffd23f;
+  --c-taxi-ink: #1a1405;
+  --c-red: #b3122e; /* hiring accent, 6:1 on paper */
+  --c-sea: #0b6b63; /* looking accent, 6:1 on paper */
+  --c-tape: rgb(255 236 160 / 0.75);
+
+  /* Trust tiers: bg + text pairs, all ≥ 7:1 */
+  --tier-crew-bg: #ffe27a;
+  --tier-crew-fg: #3d2e00;
+  --tier-trusted-bg: #c9f2d4;
+  --tier-trusted-fg: #0d4a24;
+  --tier-og-bg: #e4d4ff;
+  --tier-og-fg: #3b1d7a;
+  --tier-regular-bg: #cfe6ff;
+  --tier-regular-fg: #0b3a6e;
+  --tier-new-bg: #ecebe8;
+  --tier-new-fg: #3a3833;
+
+  /* Type */
+  --font-display: "Bricolage Grotesque Variable", "Arial Black", system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.9375rem;
+  --fs-md: 1.0625rem;
+  --fs-lg: 1.3125rem;
+  --fs-xl: clamp(1.6rem, 1.2rem + 2vw, 2.25rem);
+  --fs-hero: clamp(2.4rem, 1.4rem + 5vw, 4.5rem);
+
+  /* Space (4px base) */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+  --gutter: 1rem;
+
+  /* Shape */
+  --r-sm: 6px;
+  --r-md: 12px;
+  --r-pill: 999px;
+  --border: 2px solid var(--c-ink);
+  --shadow-pop: 4px 4px 0 var(--c-ink);
+  --shadow-pop-lg: 7px 7px 0 var(--c-ink);
+  --shadow-card: 0 2px 0 rgb(0 0 0 / 0.25), 0 14px 28px -10px rgb(0 0 0 / 0.55);
+
+  /* Motion */
+  --dur-fast: 150ms;
+  --dur-base: 250ms;
+  --dur-flip: 450ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --tap: 44px; /* minimum touch target */
+}
+
+@media (min-width: 720px) {
+  :root {
+    --gutter: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-flip: 0ms;
+  }
+}

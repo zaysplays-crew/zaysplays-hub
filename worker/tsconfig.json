@@ -1,0 +1,18 @@
+{
+  // Cloudflare Worker (API). Uses Workers types instead of browser types.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": ["@cloudflare/workers-types"]
+  },
+  "include": [".", "../shared"],
+  "exclude": ["../shared/**/*.test.ts"]
+}

@@ -1,0 +1,175 @@
+import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { useNavigate } from "react-router";
+import {
+  ENGAGEMENTS,
+  QUEST_KINDS,
+  QUEST_LIFETIME_DAYS,
+  WORK_MODES,
+  type Engagement,
+  type Quest,
+  type QuestKind,
+  type WorkMode,
+} from "../../shared/types";
+import { Gate } from "../components/Gate";
+import { QuestCard } from "../components/QuestCard";
+import { useDemo } from "../demo/demo-session";
+
+const LIMITS = { title: 90, details: 600, tags: 5 } as const;
+
+export function NewQuest(): ReactNode {
+  return (
+    <Gate need="post">
+      <NewQuestForm />
+    </Gate>
+  );
+}
+
+function parseTags(raw: string): string[] {
+  return [
+    ...new Set(
+      raw
+        .split(",")
+        .map((t) => t.trim().toLowerCase().replace(/^#/, ""))
+        .filter(Boolean),
+    ),
+  ].slice(0, LIMITS.tags);
+}
+
+function NewQuestForm(): ReactNode {
+  const { me, myTrust, addQuest } = useDemo();
+  const navigate = useNavigate();
+  const uid = useId();
+  const [kind, setKind] = useState<QuestKind>("looking");
+  const [title, setTitle] = useState("");
+  const [details, setDetails] = useState("");
+  const [tagsRaw, setTagsRaw] = useState("");
+  const [engagement, setEngagement] = useState<Engagement>("Freelance");
+  const [workMode, setWorkMode] = useState<WorkMode>("Remote");
+  const [location, setLocation] = useState("");
+
+  if (!me || !myTrust) return null;
+
+  const now = new Date();
+  const draft: Quest = {
+    id: "draft",
+    kind,
+    authorId: me.id,
+    title: title.trim() || "Your quest title shows up here",
+    details: details.trim() || "Describe the work, what you bring or need, and any timelines.",
+    tags: parseTags(tagsRaw),
+    engagement,
+    workMode,
+    location: location.trim() || undefined,
+    createdAt: now.toISOString(),
+    expiresAt: new Date(now.getTime() + QUEST_LIFETIME_DAYS * 86_400_000).toISOString(),
+  };
+
+  const onSubmit = (e: FormEvent): void => {
+    e.preventDefault();
+    addQuest({ ...draft, id: `local-${Date.now()}`, title: title.trim(), details: details.trim() });
+    navigate("/quests", { state: { posted: true } });
+  };
+
+  return (
+    <div className="compose">
+      <form className="panel compose__form" onSubmit={onSubmit}>
+        <h1 className="compose__title">Post a quest</h1>
+
+        <fieldset className="kind-picker">
+          <legend>What kind of quest?</legend>
+          {(Object.keys(QUEST_KINDS) as QuestKind[]).map((k) => (
+            <label key={k} data-checked={kind === k}>
+              <input
+                type="radio"
+                name="kind"
+                value={k}
+                checked={kind === k}
+                onChange={() => setKind(k)}
+              />
+              <span aria-hidden="true">{QUEST_KINDS[k].emoji}</span> {QUEST_KINDS[k].label}
+            </label>
+          ))}
+        </fieldset>
+
+        <div className="field">
+          <label htmlFor={`${uid}-title`}>Title</label>
+          <input
+            id={`${uid}-title`}
+            aria-describedby={`${uid}-title-hint`}
+            required
+            maxLength={LIMITS.title}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder={
+              kind === "looking"
+                ? "e.g. Junior React dev looking for a first full-time role"
+                : "e.g. Need a video editor for a 6-episode series"
+            }
+          />
+          <small id={`${uid}-title-hint`}>
+            {title.length}/{LIMITS.title}
+          </small>
+        </div>
+
+        <div className="field">
+          <label htmlFor={`${uid}-details`}>Details</label>
+          <textarea
+            id={`${uid}-details`}
+            aria-describedby={`${uid}-details-hint`}
+            required
+            rows={5}
+            maxLength={LIMITS.details}
+            value={details}
+            onChange={(e) => setDetails(e.target.value)}
+          />
+          <small id={`${uid}-details-hint`}>
+            {details.length}/{LIMITS.details}. Never share phone numbers or addresses here. People
+            reach you via Discord DM.
+          </small>
+        </div>
+
+        <label className="field">
+          <span>Tags (comma separated, up to {LIMITS.tags})</span>
+          <input value={tagsRaw} onChange={(e) => setTagsRaw(e.target.value)} placeholder="react, design, editing" />
+        </label>
+
+        <div className="field-row">
+          <label className="field">
+            <span>Type</span>
+            <select value={engagement} onChange={(e) => setEngagement(e.target.value as Engagement)}>
+              {ENGAGEMENTS.map((x) => (
+                <option key={x}>{x}</option>
+              ))}
+            </select>
+          </label>
+          <label className="field">
+            <span>Where</span>
+            <select value={workMode} onChange={(e) => setWorkMode(e.target.value as WorkMode)}>
+              {WORK_MODES.map((x) => (
+                <option key={x}>{x}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <label className="field">
+          <span>City (optional)</span>
+          <input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Mumbai" maxLength={40} />
+        </label>
+
+        <p className="compose__note">
+          Your card stays up for {QUEST_LIFETIME_DAYS} days, then quietly expires so the board stays
+          fresh.
+        </p>
+        <button type="submit" className="btn btn--taxi">
+          Pin it to the board 📌
+        </button>
+      </form>
+
+      <aside className="compose__preview" aria-label="Live preview">
+        <p className="compose__preview-label">Live preview (tap “Who's this?” to see your back side)</p>
+        <QuestCard quest={draft} author={me} trust={myTrust} />
+      </aside>
+    </div>
+  );
+}

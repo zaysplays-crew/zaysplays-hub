@@ -1,0 +1,8 @@
+# Copy this file to .dev.vars (which is gitignored) and fill in real values.
+# Never commit .dev.vars. The pre-commit hook will block it.
+DISCORD_CLIENT_ID=
+DISCORD_CLIENT_SECRET=
+
+# Only for `npm run roles` (one-off role ID lookup). The website itself doesn't use a bot.
+DISCORD_GUILD_ID=
+DISCORD_BOT_TOKEN=

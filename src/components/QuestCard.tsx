@@ -1,0 +1,135 @@
+import { useRef, useState, type ReactNode } from "react";
+import type { Member, Quest } from "../../shared/types";
+import { QUEST_KINDS } from "../../shared/types";
+import { formatDuration, type TrustResult } from "../../shared/trust";
+import { TRUST_ROLES } from "../../shared/discord-config";
+import { Avatar } from "./Avatar";
+import { TrustPill } from "./TrustPill";
+import "./QuestCard.css";
+
+const DAY = 86_400_000;
+
+function daysLeft(expiresAt: string): number {
+  return Math.max(0, Math.ceil((new Date(expiresAt).getTime() - Date.now()) / DAY));
+}
+
+/**
+ * Flip card. Front = the quest. Back = who posted it and why you can trust them.
+ * The hidden side is `inert`, so keyboard and screen-reader users only meet the visible one.
+ */
+export function QuestCard({
+  quest,
+  author,
+  trust,
+  demo = true,
+}: {
+  quest: Quest;
+  author: Member;
+  trust: TrustResult;
+  demo?: boolean;
+}): ReactNode {
+  const [flipped, setFlipped] = useState(false);
+  const toBackBtn = useRef<HTMLButtonElement>(null);
+  const toFrontBtn = useRef<HTMLButtonElement>(null);
+  const kind = QUEST_KINDS[quest.kind];
+  const left = daysLeft(quest.expiresAt);
+
+  const flip = (toBack: boolean): void => {
+    setFlipped(toBack);
+    // Move focus to the button on the newly visible side.
+    requestAnimationFrame(() => (toBack ? toFrontBtn : toBackBtn).current?.focus());
+  };
+
+  return (
+    <article className="quest" data-kind={quest.kind} data-flipped={flipped} aria-label={`${kind.label}: ${quest.title}`}>
+      <div className="quest__inner">
+        {/* ── FRONT: the quest ───────────────────────── */}
+        <div className="quest__face quest__face--front" inert={flipped}>
+          <div className="quest__top">
+            <span className="quest__kind">
+              <span aria-hidden="true">{kind.emoji}</span> {kind.label}
+            </span>
+            <span className="quest__expiry" title="Cards expire after 30 days to keep the board fresh">
+              ⏳ {left === 0 ? "expires today" : `${left}d left`}
+            </span>
+          </div>
+          <h3 className="quest__title">{quest.title}</h3>
+          <p className="quest__details">{quest.details}</p>
+          <ul className="quest__meta" aria-label="Details">
+            <li>{quest.engagement}</li>
+            <li>{quest.workMode}</li>
+            {quest.location && <li>📍 {quest.location}</li>}
+          </ul>
+          {quest.tags.length > 0 && (
+            <ul className="quest__tags" aria-label="Tags">
+              {quest.tags.map((t) => (
+                <li key={t}>#{t}</li>
+              ))}
+            </ul>
+          )}
+          <div className="quest__by">
+            <Avatar member={author} size={36} />
+            <span className="quest__by-name">{author.displayName}</span>
+            <TrustPill trust={trust} name={author.displayName} />
+          </div>
+          <button ref={toBackBtn} type="button" className="quest__flip" onClick={() => flip(true)}>
+            Who's this? <span aria-hidden="true">↻</span>
+          </button>
+        </div>
+
+        {/* ── BACK: the person ───────────────────────── */}
+        <div className="quest__face quest__face--back" inert={!flipped}>
+          <div className="quest__person">
+            <Avatar member={author} size={56} />
+            <div>
+              <h3 className="quest__person-name">{author.displayName}</h3>
+              <p className="quest__handle">@{author.handle}</p>
+            </div>
+          </div>
+          <TrustPill trust={trust} name={author.displayName} />
+          <p className="quest__bio">{author.bio}</p>
+          <dl className="quest__stats">
+            <div>
+              <dt>Level</dt>
+              <dd>{trust.level}</dd>
+            </div>
+            <div>
+              <dt>In server</dt>
+              <dd>{formatDuration(trust.daysInServer)}</dd>
+            </div>
+            <div>
+              <dt>Account</dt>
+              <dd>{formatDuration(trust.accountAgeDays)}</dd>
+            </div>
+          </dl>
+          {trust.notableRoles.length > 0 && (
+            <ul className="quest__roles" aria-label="Server roles">
+              {trust.notableRoles.slice(0, 4).map((k) => (
+                <li key={k}>{TRUST_ROLES[k].name}</li>
+              ))}
+            </ul>
+          )}
+          <div className="quest__actions">
+            {demo ? (
+              <button type="button" className="btn btn--taxi" aria-disabled="true" title="Demo member: no real Discord account">
+                DM on Discord
+              </button>
+            ) : (
+              <a className="btn btn--taxi" href={`https://discord.com/users/${author.id}`} target="_blank" rel="noreferrer">
+                DM on Discord
+              </a>
+            )}
+            {author.portfolioUrl && (
+              <a className="btn" href={author.portfolioUrl} target="_blank" rel="noreferrer">
+                Portfolio
+              </a>
+            )}
+          </div>
+          <button ref={toFrontBtn} type="button" className="quest__flip" onClick={() => flip(false)}>
+            <span aria-hidden="true">↻</span> Back to the quest
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+}

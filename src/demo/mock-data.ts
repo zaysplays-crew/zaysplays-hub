@@ -1,0 +1,205 @@
+/**
+ * DEMO DATA: all of these people are made up.
+ * Never put real server members here (privacy). The real board will read from
+ * the database once Discord login is built.
+ */
+import type { Member, Quest } from "../../shared/types";
+import { QUEST_LIFETIME_DAYS } from "../../shared/types";
+
+const DAY = 86_400_000;
+const ago = (days: number): string => new Date(Date.now() - days * DAY).toISOString();
+const posted = (daysAgo: number): Pick<Quest, "createdAt" | "expiresAt"> => ({
+  createdAt: ago(daysAgo),
+  expiresAt: ago(daysAgo - QUEST_LIFETIME_DAYS),
+});
+
+export const DEMO_MEMBERS: Member[] = [
+  {
+    id: "demo-chai",
+    displayName: "Cutting Chai Coder",
+    handle: "cuttingchai.dev",
+    bio: "Backend dev, part-time mod, full-time chai enthusiast. I review code faster than I review movies.",
+    avatarHue: 32,
+    accountCreatedAt: ago(2900),
+    joinedServerAt: ago(2200),
+    roleKeys: ["shivsainik", "crew2k", "yearOneFam"],
+    level: 50,
+  },
+  {
+    id: "demo-vadapav",
+    displayName: "Vada Pav Pixels",
+    handle: "vadapavpixels",
+    bio: "UI/UX designer running a tiny studio. Will trade design feedback for a good meme.",
+    avatarHue: 12,
+    accountCreatedAt: ago(2400),
+    joinedServerAt: ago(1950),
+    roleKeys: ["karyakarta", "yearOneFam"],
+    level: 30,
+    portfolioUrl: "https://example.com",
+  },
+  {
+    id: "demo-monsoon",
+    displayName: "Monsoon Motion",
+    handle: "monsoon.motion",
+    bio: "Motion designer and video editor. Reels, intros, lower-thirds, chaos.",
+    avatarHue: 190,
+    accountCreatedAt: ago(1800),
+    joinedServerAt: ago(1100),
+    roleKeys: ["zpFoundingCrew", "crew10k"],
+    level: 40,
+  },
+  {
+    id: "demo-bombayduck",
+    displayName: "Bombay Duck Designs",
+    handle: "bombayduck",
+    bio: "Illustrator. Emotes, banners, stickers. Yes, I can draw your cat as a samurai.",
+    avatarHue: 280,
+    accountCreatedAt: ago(1700),
+    joinedServerAt: ago(1300),
+    roleKeys: ["crew5k"],
+    level: 20,
+  },
+  {
+    id: "demo-lofi",
+    displayName: "Local Train Lofi",
+    handle: "localtrainlofi",
+    bio: "Junior React dev who codes on the 8:14 Virar fast. Also makes lofi beats.",
+    avatarHue: 140,
+    accountCreatedAt: ago(1200),
+    joinedServerAt: ago(420),
+    roleKeys: [],
+    level: 15,
+  },
+  {
+    id: "demo-sealink",
+    displayName: "Sea Link Sheets",
+    handle: "sealinksheets",
+    bio: "Data analyst, 2 years in. I make spreadsheets that spark joy.",
+    avatarHue: 220,
+    accountCreatedAt: ago(900),
+    joinedServerAt: ago(200),
+    roleKeys: [],
+    level: 10,
+  },
+  {
+    id: "demo-platform4",
+    displayName: "Platform No. 4",
+    handle: "platform.no4",
+    bio: "New here! Fresher looking for anything in content writing.",
+    avatarHue: 0,
+    accountCreatedAt: ago(700),
+    joinedServerAt: ago(45),
+    roleKeys: [],
+    level: 3,
+  },
+  {
+    id: "demo-fresh",
+    displayName: "Brand New Bunty",
+    handle: "brandnewbunty",
+    bio: "Made my Discord account last week.",
+    avatarHue: 60,
+    accountCreatedAt: ago(10),
+    joinedServerAt: ago(8),
+    roleKeys: [],
+    level: 1,
+  },
+];
+
+export const DEMO_QUESTS: Quest[] = [
+  {
+    id: "q1",
+    kind: "hiring",
+    authorId: "demo-vadapav",
+    title: "Paid UI/UX intern for 3 months at a tiny design studio",
+    details:
+      "Figma basics, a good eye, and the patience to rename layers. You'll work on real client projects with a mentor. Stipend + certificate.",
+    tags: ["design", "figma", "ui/ux"],
+    engagement: "Internship",
+    workMode: "Hybrid",
+    location: "Mumbai",
+    ...posted(2),
+  },
+  {
+    id: "q2",
+    kind: "looking",
+    authorId: "demo-lofi",
+    title: "Junior React dev looking for my first full-time role",
+    details:
+      "1 year of freelance projects, comfortable with React, TypeScript and CSS. Happy to do a take-home. Remote or Mumbai.",
+    tags: ["react", "typescript", "frontend"],
+    engagement: "Full-time",
+    workMode: "Remote",
+    ...posted(1),
+  },
+  {
+    id: "q3",
+    kind: "looking",
+    authorId: "demo-monsoon",
+    title: "Motion designer open for freelance: reels, intros, lower-thirds",
+    details:
+      "After Effects + Premiere. Quick turnarounds, unlimited revisions within reason (two).",
+    tags: ["video", "after effects", "editing"],
+    engagement: "Freelance",
+    workMode: "Remote",
+    ...posted(6),
+  },
+  {
+    id: "q4",
+    kind: "hiring",
+    authorId: "demo-chai",
+    title: "Need a video editor for a 6-episode YouTube series",
+    details:
+      "Long-form, talking-head + B-roll. ~20 min per episode, footage ready. Paid per episode, timeline is flexible.",
+    tags: ["video", "editing", "youtube"],
+    engagement: "Freelance",
+    workMode: "Remote",
+    ...posted(4),
+  },
+  {
+    id: "q5",
+    kind: "looking",
+    authorId: "demo-sealink",
+    title: "Data analyst (2 yrs): Excel, SQL, Power BI",
+    details:
+      "Looking for analyst roles. I've built dashboards for sales and ops teams. Open to Mumbai on-site or hybrid.",
+    tags: ["data", "sql", "power bi"],
+    engagement: "Full-time",
+    workMode: "Hybrid",
+    location: "Mumbai",
+    ...posted(9),
+  },
+  {
+    id: "q6",
+    kind: "looking",
+    authorId: "demo-bombayduck",
+    title: "Taking commissions: emotes, banners, stickers",
+    details: "Twitch/Discord emotes, channel banners and sticker packs. Slots open this month.",
+    tags: ["illustration", "art", "emotes"],
+    engagement: "Freelance",
+    workMode: "Remote",
+    ...posted(12),
+  },
+  {
+    id: "q7",
+    kind: "hiring",
+    authorId: "demo-lofi",
+    title: "Collab: tiny indie horror game needs a sound designer",
+    details:
+      "Passion project, unpaid for now (rev share if it ever makes money). Need creepy ambience and a few jump-scare stingers.",
+    tags: ["gamedev", "audio", "collab"],
+    engagement: "Collab",
+    workMode: "Remote",
+    ...posted(3),
+  },
+  {
+    id: "q8",
+    kind: "looking",
+    authorId: "demo-platform4",
+    title: "Fresher looking for content writing work",
+    details: "Blogs, captions, scripts. Fast learner, I'll write you a sample for free.",
+    tags: ["writing", "content"],
+    engagement: "Part-time",
+    workMode: "Remote",
+    ...posted(5),
+  },
+];

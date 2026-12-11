@@ -1,0 +1,18 @@
+#!/bin/sh
+# Safety net: private/ is local-only and must never reach the public repo,
+# even if someone force-adds it (git add -f).
+if git diff --cached --name-only | grep -q '^private/'; then
+  echo ""
+  echo "  ✋ Commit blocked: files under private/ are local-only."
+  echo "     Unstage them with:  git restore --staged private/"
+  echo ""
+  exit 1
+fi
+
+# Never commit real secrets.
+if git diff --cached --name-only | grep -Eq '(^|/)\.dev\.vars$|(^|/)\.env$'; then
+  echo ""
+  echo "  ✋ Commit blocked: a secrets file (.dev.vars / .env) is staged."
+  echo ""
+  exit 1
+fi

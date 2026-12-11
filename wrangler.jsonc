@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "zaysplays-side-quest-board",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    // React app routes (e.g. /quests) all serve index.html…
+    "not_found_handling": "single-page-application",
+    // …except /api/*, which goes to the Worker first.
+    "run_worker_first": ["/api/*"]
+  }
+  // Coming in the next slice (real login + saving posts):
+  // "d1_databases": [{ "binding": "DB", "database_name": "side-quest-board", "database_id": "…" }]
+}

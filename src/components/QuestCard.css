@@ -1,0 +1,201 @@
+.quest {
+  --accent: var(--c-sea);
+  position: relative;
+  perspective: 1400px;
+  rotate: -0.7deg;
+  transition:
+    rotate var(--dur-base) var(--ease-spring),
+    translate var(--dur-base) var(--ease-spring);
+}
+.quest[data-kind="hiring"] {
+  --accent: var(--c-red);
+}
+/* Posters are never pinned perfectly straight. */
+.quest:nth-child(3n + 2) { rotate: 0.6deg; }
+.quest:nth-child(3n + 3) { rotate: -0.3deg; }
+.quest:hover,
+.quest:focus-within {
+  rotate: 0deg;
+  translate: 0 -3px;
+}
+/* Keep an open trust popover above neighbouring cards. */
+.quest:has(.pill-wrap[data-open="true"]) {
+  z-index: 10;
+}
+
+.quest__inner {
+  display: grid;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform var(--dur-flip) var(--ease-out);
+}
+.quest[data-flipped="true"] .quest__inner {
+  transform: rotateY(180deg);
+}
+
+.quest__face {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  position: relative;
+  padding: var(--sp-5) var(--sp-4) var(--sp-4);
+  background: var(--c-paper);
+  color: var(--c-ink);
+  border: var(--border);
+  border-top: 8px solid var(--accent);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-card);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.quest__face--back {
+  transform: rotateY(180deg);
+  background: var(--c-paper-2);
+}
+/* Bit of tape holding the poster up */
+.quest__face::before {
+  content: "";
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  width: 84px;
+  height: 22px;
+  translate: -50% 0;
+  rotate: -3deg;
+  background: var(--c-tape);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+}
+
+.quest__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+.quest__kind {
+  font: 800 var(--fs-xs) / 1 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+.quest__expiry {
+  font-size: var(--fs-xs);
+  color: var(--c-ink-muted);
+}
+.quest__title {
+  font-size: var(--fs-lg);
+}
+.quest__details {
+  color: var(--c-ink-muted);
+  font-size: var(--fs-sm);
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.quest__meta,
+.quest__tags,
+.quest__roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-xs);
+}
+.quest__meta li {
+  padding: 0.1em 0.55em;
+  border: 1.5px solid var(--c-ink);
+  border-radius: var(--r-sm);
+  font-weight: 700;
+}
+.quest__tags li {
+  color: var(--accent);
+  font-weight: 700;
+}
+.quest__roles li {
+  padding: 0.15em 0.6em;
+  background: var(--c-ink);
+  color: var(--c-paper);
+  border-radius: var(--r-pill);
+  font-weight: 700;
+}
+
+.quest__by {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+  padding-top: var(--sp-3);
+  border-top: 1.5px dashed var(--c-line);
+}
+.quest__by-name {
+  font-weight: 700;
+  font-size: var(--fs-sm);
+}
+
+.quest__flip {
+  align-self: flex-start;
+  min-height: var(--tap);
+  padding: 0 var(--sp-2);
+  margin: calc(var(--sp-2) * -1) 0 calc(var(--sp-2) * -1) calc(var(--sp-2) * -1);
+  background: none;
+  border: 0;
+  color: var(--c-ink);
+  font: 700 var(--fs-sm) / 1 var(--font-body);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.quest__flip:hover {
+  text-decoration-color: var(--accent);
+}
+
+.quest__person {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.quest__person-name {
+  font-size: var(--fs-lg);
+}
+.quest__handle {
+  color: var(--c-ink-muted);
+  font-size: var(--fs-sm);
+}
+.quest__bio {
+  font-size: var(--fs-sm);
+}
+.quest__stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-2);
+  margin: 0;
+}
+.quest__stats div {
+  padding: var(--sp-2);
+  background: var(--c-paper);
+  border: 1.5px solid var(--c-ink);
+  border-radius: var(--r-sm);
+  text-align: center;
+}
+.quest__stats dt {
+  font-size: var(--fs-xs);
+  color: var(--c-ink-muted);
+}
+.quest__stats dd {
+  margin: 0;
+  font: 800 var(--fs-sm) / 1.2 var(--font-display);
+}
+.quest__actions {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
