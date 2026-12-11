@@ -1,11 +1,13 @@
 import { useEffect, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
-import { useDemo } from "../demo/demo-session";
+import { useSession } from "../session/session";
 import { TRUST_FAQ_PATH } from "./TrustPill";
 import "./Layout.css";
 
 function DemoBar(): ReactNode {
-  const { members, me, setMeId, trustOf } = useDemo();
+  const { demo, me, trustOf } = useSession();
+  if (!demo) return null;
+  const { members, setMeId } = demo;
   return (
     <div className="demo-bar">
       <div className="demo-bar__stripe stripes" aria-hidden="true" />
@@ -41,7 +43,7 @@ function ScrollToTop(): null {
 }
 
 export function Layout(): ReactNode {
-  const { me, setMeId } = useDemo();
+  const { me, logout } = useSession();
   const { pathname } = useLocation();
   const onHome = pathname === "/";
   return (
@@ -61,6 +63,7 @@ export function Layout(): ReactNode {
             Board
           </NavLink>
           <NavLink to="/quests/new">Post a quest</NavLink>
+          {me && <NavLink to="/profile">My card</NavLink>}
           <NavLink to={TRUST_FAQ_PATH}>How trust works</NavLink>
         </nav>
         {me && (
@@ -68,7 +71,7 @@ export function Layout(): ReactNode {
             <span>
               Hi, <strong>{me.displayName}</strong>
             </span>
-            <button type="button" className="btn btn--ghost" onClick={() => setMeId(null)}>
+            <button type="button" className="btn btn--ghost" onClick={() => void logout()}>
               Log out
             </button>
           </div>

@@ -199,3 +199,16 @@
   flex-wrap: wrap;
   gap: var(--sp-2);
 }
+
+.quest__remove {
+  align-self: center;
+  min-height: var(--tap);
+  padding: 0 var(--sp-3);
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-decoration: underline;
+  cursor: pointer;
+}

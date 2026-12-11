@@ -4,7 +4,7 @@ import { QUEST_KINDS, type QuestKind } from "../../shared/types";
 import { TIER_ORDER, TIERS, type TierKey } from "../../shared/trust";
 import { Gate } from "../components/Gate";
 import { QuestCard } from "../components/QuestCard";
-import { useDemo } from "../demo/demo-session";
+import { useSession } from "../session/session";
 
 type KindFilter = "all" | QuestKind;
 
@@ -17,12 +17,20 @@ export function Board(): ReactNode {
 }
 
 function BoardInner(): ReactNode {
-  const { quests, memberById, trustOf } = useDemo();
+  const { quests, questsLoaded, questsError, me, myTrust, memberById, trustOf, removeQuest, mode } =
+    useSession();
   const location = useLocation();
   const justPosted = (location.state as { posted?: boolean } | null)?.posted === true;
   const [kind, setKind] = useState<KindFilter>("all");
   const [query, setQuery] = useState("");
   const [minTier, setMinTier] = useState<TierKey>("new");
+  const [removeError, setRemoveError] = useState<string | null>(null);
+
+  const takeDown = async (id: string): Promise<void> => {
+    if (!window.confirm("Take this quest down? This can't be undone.")) return;
+    setRemoveError(await removeQuest(id));
+  };
+  const isStaff = myTrust?.tier.key === "crew";
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -68,7 +76,7 @@ function BoardInner(): ReactNode {
 
       {justPosted && (
         <p className="toast" role="status">
-          🎉 Quest posted! (Demo: it disappears when you refresh.)
+          🎉 Quest posted!{mode === "demo" && " (Demo: it disappears when you refresh.)"}
         </p>
       )}
 
@@ -106,11 +114,22 @@ function BoardInner(): ReactNode {
         </label>
       </div>
 
+      {removeError && (
+        <p className="form-error" role="alert">
+          {removeError}
+        </p>
+      )}
+      {questsError && (
+        <p className="form-error" role="alert">
+          {questsError}
+        </p>
+      )}
+
       <p className="board-count" aria-live="polite">
-        {rows.length} {rows.length === 1 ? "quest" : "quests"} on the board
+        {questsLoaded ? `${rows.length} ${rows.length === 1 ? "quest" : "quests"} on the board` : "Loading the board…"}
       </p>
 
-      {rows.length === 0 ? (
+      {!questsLoaded ? null : rows.length === 0 ? (
         <div className="panel empty">
           <p className="gate__emoji" aria-hidden="true">🦗</p>
           <h2>Nothing here… yet</h2>
@@ -119,7 +138,15 @@ function BoardInner(): ReactNode {
       ) : (
         <div className="board-grid">
           {rows.map((r) => (
-            <QuestCard key={r.quest.id} quest={r.quest} author={r.author} trust={r.trust} />
+            <QuestCard
+              key={r.quest.id}
+              quest={r.quest}
+              author={r.author}
+              trust={r.trust}
+              onRemove={
+                me && (r.author.id === me.id || isStaff) ? () => void takeDown(r.quest.id) : undefined
+              }
+            />
           ))}
         </div>
       )}

@@ -7,7 +7,7 @@ A members-only board where people from the **Zaysplays Discord community** find 
 - **Members only:** you log in with Discord, and you must be in the server with a Discord account at least 30 days old. Posting needs Arcane Level 5+.
 - **Fresh by default:** cards expire after 30 days.
 
-> **Status: clickable demo.** Everything runs on fake members and nothing is saved yet. Real Discord login and the database are the next slice.
+> **Status: early test version.** Discord login, the database and posting all work locally. It isn't deployed yet, so it's only for trusted testers for now.
 
 ## Getting started (about 5 minutes)
 
@@ -17,18 +17,33 @@ You need [Node.js](https://nodejs.org) 22+ and Git.
 git clone <this repo>
 cd <repo folder>
 npm install          # also switches on our git safety hooks
-npm run dev          # → http://localhost:5173
+npm run dev:demo     # → http://localhost:5173, fake members, no setup needed
 ```
 
-Demo tips:
+### Demo mode (no setup)
+
+`npm run dev:demo` runs with made-up members and nothing is saved.
 - Use the yellow **"Pretend to be"** bar to switch between fake members (Crew, Trusted, OG, Regular, New, and a too-new account).
-- Share a demo link that opens as a specific member: `/quests?as=demo-chai`, `?as=demo-platform4` (can view, can't post), or `?as=demo-fresh` (account too new).
+- Open it as a specific member: `/quests?as=demo-chai`, `?as=demo-platform4` (can view, can't post), or `?as=demo-fresh` (account too new).
+
+### Real mode (Discord login)
+
+You need your own Discord application (free), so you never touch anyone else's secrets:
+
+1. Create an app at the [Discord Developer Portal](https://discord.com/developers/applications). Under **OAuth2**, add the redirect `http://localhost:5173/api/auth/callback`.
+2. Copy `.dev.vars.example` to `.dev.vars` and fill in the Client ID and Client Secret. This file is gitignored.
+3. `npm run dev`. This sets up a local database, then starts the site.
+
+Only members of the Zaysplays server can get in, so real mode needs you to be in the server.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Local site with hot reload. The API runs in the real Cloudflare Workers runtime. |
+| `npm run dev` | Real mode: Discord login + local database, with hot reload. The API runs in the real Cloudflare Workers runtime. |
+| `npm run dev:demo` | Demo mode: fake members, no login or setup |
+| `npm run db:local` | Create or update the local database (`npm run dev` does this for you) |
+| `npm run roles` | Maintainers: list the server's roles and IDs (needs a temporary bot token, see `scripts/fetch-roles.mjs`) |
 | `npm test` | Unit tests for the trust and gate rules |
 | `npm run typecheck` | TypeScript checks (front end + Worker) |
 | `npm run check` | Typecheck + tests + production build. Run this before every PR. |
@@ -41,8 +56,9 @@ Demo tips:
 | Pages | React + Vite + React Router | `src/` |
 | API | Cloudflare Worker + Hono | `worker/` |
 | Trust and gate rules | Plain TypeScript, unit-tested, shared by both | `shared/trust.ts` |
+| Input rules (titles, tags, links) | Plain TypeScript, unit-tested, shared by both | `shared/validate.ts` |
 | Discord role IDs | Config (not secret) | `shared/discord-config.ts` |
-| Database (next) | Cloudflare D1 (SQLite) | — |
+| Database | Cloudflare D1 (SQLite) | `migrations/` |
 | Hosting | Cloudflare Workers, free plan | `wrangler.jsonc` |
 
 Design tokens (colours, type, spacing, motion) live in `src/styles/tokens.css`. Please don't hard-code colours or sizes in components.

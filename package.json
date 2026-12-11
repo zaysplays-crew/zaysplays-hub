@@ -7,7 +7,9 @@
   "type": "module",
   "scripts": {
     "prepare": "git config core.hooksPath .githooks",
-    "dev": "vite",
+    "dev": "npm run db:local && vite",
+    "dev:demo": "vite --mode demo",
+    "db:local": "wrangler d1 migrations apply side-quest-board --local",
     "build": "vite build",
     "preview": "vite preview",
     "roles": "node --env-file=.dev.vars scripts/fetch-roles.mjs",

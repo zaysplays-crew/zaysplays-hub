@@ -17,14 +17,15 @@ A members-only "quest board" for the Zaysplays Discord community: job seekers an
 
 ## Hard rules
 - **No real member data** in code, tests, fixtures or screenshots. The demo data in `src/demo/` is fake on purpose.
+- **API safety:** every API route re-checks login and the gate on the server (never trust the browser). Changes need a matching `Origin` header. Validate all input with `shared/validate.ts`.
 - **Don't invent facts** about the server, its roles or its people. Role meanings come from Aakash (`shared/discord-config.ts`). If something's unknown, ask.
-- **Discord data:** request only the `identify` and `guilds.members.read` OAuth scopes. Never read messages, store tokens longer than needed, or scrape.
+- **Discord data:** the site requests only the `identify` and `guilds.members.read` OAuth scopes. Never read messages, store tokens longer than needed, or scrape. Access tokens are revoked right after login and never saved. The one exception is a throwaway, zero-permission bot used by `npm run roles` to list role IDs; kick it and reset its token afterwards.
 - **Secrets** live only in `.dev.vars` (local) or Cloudflare secrets (production), never in the repo.
 - Trust and gate rules live **only** in `shared/trust.ts`, with tests in `shared/trust.test.ts`. The FAQ page renders from them, so the two never drift apart.
 
 ## Stack and versions
 - React 19 + Vite 8 + React Router **7**. v8 exists, but we stay on the mature v7 line until there's a reason to move.
-- Cloudflare Workers + Hono **4** (v5 was days old at setup). D1 comes next.
+- Cloudflare Workers + Hono **4** (v5 was days old at setup). D1 holds members, sessions and quests (`migrations/`).
 - `@cloudflare/vite-plugin` **1.x**. v2 (Dec 2026) replaced `wrangler.jsonc` with `cloudflare.config.ts`; migrate deliberately, not by accident.
 - TypeScript 7 (strict) and Vitest 5.
 - Always check npm for current versions. Prefer releases at least a couple of weeks old.

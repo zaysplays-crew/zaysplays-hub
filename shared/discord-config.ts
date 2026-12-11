@@ -12,7 +12,7 @@
  * Any entry still set to "TODO" is ignored until it's filled in.
  */
 
-export const GUILD_ID = "758426853798051850";
+export const GUILD_ID: string = "758426853798051850";
 
 export type TrustRoleKey =
   | "admin"

@@ -2,6 +2,7 @@ import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import {
   ENGAGEMENTS,
+  LIMITS,
   QUEST_KINDS,
   QUEST_LIFETIME_DAYS,
   WORK_MODES,
@@ -12,9 +13,8 @@ import {
 } from "../../shared/types";
 import { Gate } from "../components/Gate";
 import { QuestCard } from "../components/QuestCard";
-import { useDemo } from "../demo/demo-session";
-
-const LIMITS = { title: 90, details: 600, tags: 5 } as const;
+import { useSession } from "../session/session";
+import { parseTags } from "../../shared/validate";
 
 export function NewQuest(): ReactNode {
   return (
@@ -24,19 +24,8 @@ export function NewQuest(): ReactNode {
   );
 }
 
-function parseTags(raw: string): string[] {
-  return [
-    ...new Set(
-      raw
-        .split(",")
-        .map((t) => t.trim().toLowerCase().replace(/^#/, ""))
-        .filter(Boolean),
-    ),
-  ].slice(0, LIMITS.tags);
-}
-
 function NewQuestForm(): ReactNode {
-  const { me, myTrust, addQuest } = useDemo();
+  const { me, myTrust, addQuest } = useSession();
   const navigate = useNavigate();
   const uid = useId();
   const [kind, setKind] = useState<QuestKind>("looking");
@@ -46,6 +35,8 @@ function NewQuestForm(): ReactNode {
   const [engagement, setEngagement] = useState<Engagement>("Freelance");
   const [workMode, setWorkMode] = useState<WorkMode>("Remote");
   const [location, setLocation] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   if (!me || !myTrust) return null;
 
@@ -64,15 +55,27 @@ function NewQuestForm(): ReactNode {
     expiresAt: new Date(now.getTime() + QUEST_LIFETIME_DAYS * 86_400_000).toISOString(),
   };
 
-  const onSubmit = (e: FormEvent): void => {
+  const onSubmit = async (e: FormEvent): Promise<void> => {
     e.preventDefault();
-    addQuest({ ...draft, id: `local-${Date.now()}`, title: title.trim(), details: details.trim() });
-    navigate("/quests", { state: { posted: true } });
+    setSaving(true);
+    setError(null);
+    const problem = await addQuest({
+      kind,
+      title: title.trim(),
+      details: details.trim(),
+      tags: parseTags(tagsRaw),
+      engagement,
+      workMode,
+      ...(location.trim() ? { location: location.trim() } : {}),
+    });
+    setSaving(false);
+    if (problem) setError(problem);
+    else navigate("/quests", { state: { posted: true } });
   };
 
   return (
     <div className="compose">
-      <form className="panel compose__form" onSubmit={onSubmit}>
+      <form className="panel compose__form" onSubmit={(e) => void onSubmit(e)}>
         <h1 className="compose__title">Post a quest</h1>
 
         <fieldset className="kind-picker">
@@ -154,15 +157,20 @@ function NewQuestForm(): ReactNode {
 
         <label className="field">
           <span>City (optional)</span>
-          <input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Mumbai" maxLength={40} />
+          <input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Mumbai" maxLength={LIMITS.location} />
         </label>
 
         <p className="compose__note">
           Your card stays up for {QUEST_LIFETIME_DAYS} days, then quietly expires so the board stays
           fresh.
         </p>
-        <button type="submit" className="btn btn--taxi">
-          Pin it to the board 📌
+        {error && (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        )}
+        <button type="submit" className="btn btn--taxi" disabled={saving}>
+          {saving ? "Pinning…" : "Pin it to the board 📌"}
         </button>
       </form>
 

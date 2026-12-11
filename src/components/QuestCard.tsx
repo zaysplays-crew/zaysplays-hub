@@ -3,6 +3,7 @@ import type { Member, Quest } from "../../shared/types";
 import { QUEST_KINDS } from "../../shared/types";
 import { formatDuration, type TrustResult } from "../../shared/trust";
 import { TRUST_ROLES } from "../../shared/discord-config";
+import { useSession } from "../session/session";
 import { Avatar } from "./Avatar";
 import { TrustPill } from "./TrustPill";
 import "./QuestCard.css";
@@ -21,13 +22,15 @@ export function QuestCard({
   quest,
   author,
   trust,
-  demo = true,
+  onRemove,
 }: {
   quest: Quest;
   author: Member;
   trust: TrustResult;
-  demo?: boolean;
+  /** Given only when the viewer may take this card down (their own, or staff). */
+  onRemove?: () => void;
 }): ReactNode {
+  const demo = useSession().mode === "demo";
   const [flipped, setFlipped] = useState(false);
   const toBackBtn = useRef<HTMLButtonElement>(null);
   const toFrontBtn = useRef<HTMLButtonElement>(null);
@@ -87,7 +90,7 @@ export function QuestCard({
             </div>
           </div>
           <TrustPill trust={trust} name={author.displayName} />
-          <p className="quest__bio">{author.bio}</p>
+          <p className="quest__bio">{author.bio || "No bio yet."}</p>
           <dl className="quest__stats">
             <div>
               <dt>Level</dt>
@@ -115,12 +118,12 @@ export function QuestCard({
                 DM on Discord
               </button>
             ) : (
-              <a className="btn btn--taxi" href={`https://discord.com/users/${author.id}`} target="_blank" rel="noreferrer">
+              <a className="btn btn--taxi" href={`https://discord.com/users/${author.id}`} target="_blank" rel="noopener noreferrer">
                 DM on Discord
               </a>
             )}
-            {author.portfolioUrl && (
-              <a className="btn" href={author.portfolioUrl} target="_blank" rel="noreferrer">
+            {author.portfolioUrl && /^https?:\/\//i.test(author.portfolioUrl) && (
+              <a className="btn" href={author.portfolioUrl} target="_blank" rel="noopener noreferrer nofollow">
                 Portfolio
               </a>
             )}
@@ -128,6 +131,11 @@ export function QuestCard({
           <button ref={toFrontBtn} type="button" className="quest__flip" onClick={() => flip(false)}>
             <span aria-hidden="true">↻</span> Back to the quest
           </button>
+          {onRemove && (
+            <button type="button" className="quest__remove" onClick={onRemove}>
+              Take this quest down
+            </button>
+          )}
         </div>
       </div>
     </article>

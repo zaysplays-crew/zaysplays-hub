@@ -358,3 +358,34 @@
   color: var(--c-ink-muted);
   font-size: var(--fs-sm);
 }
+
+/* ── Errors, profile ──────────────────────────────── */
+.form-error {
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--c-paper);
+  color: var(--c-ink);
+  border: var(--border);
+  border-left: 8px solid var(--c-red);
+  border-radius: var(--r-sm);
+}
+.gate__problem {
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--c-paper);
+  color: var(--c-ink);
+  border: var(--border);
+  border-left: 8px solid var(--c-red);
+  border-radius: var(--r-sm);
+  text-align: left;
+}
+.profile {
+  display: grid;
+  gap: var(--sp-5);
+  max-width: 40rem;
+  margin-inline: auto;
+}
+.profile__danger h2 {
+  font-size: var(--fs-lg);
+}
+.profile__danger p {
+  margin-block: var(--sp-2) var(--sp-4);
+}
