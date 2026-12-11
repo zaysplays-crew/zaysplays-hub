@@ -66,7 +66,7 @@ Design tokens (colours, type, spacing, motion) live in `src/styles/tokens.css`. 
 ## Contributing
 
 1. Fork the repo, then make a branch: `feat/…`, `fix/…` or `docs/…`.
-2. Make your change and run `npm run check`.
+2. Make your change and run `npm run check`. If members would notice it, add it to the changelog (`shared/changelog.ts`, see the notes at the top of the file).
 3. Open a PR with a short description and a screenshot for UI changes.
 
 House rules:

@@ -21,6 +21,7 @@
   --c-taxi-ink: #1a1405;
   --c-red: #b3122e; /* hiring accent, 6:1 on paper */
   --c-sea: #0b6b63; /* looking accent, 6:1 on paper */
+  --c-discord: #5865f2; /* Discord's blurple; white text on it is 4.6:1 */
   --c-tape: rgb(255 236 160 / 0.75);
 
   /* Trust tiers: bg + text pairs, all ≥ 7:1 */

@@ -2,6 +2,7 @@
  * Input rules for quests and profiles. Used by the form (to guide people) and by the
  * server (to enforce them). Never trust the browser: the server always re-checks.
  */
+import { scanFields } from "./moderation";
 import {
   ENGAGEMENTS,
   LIMITS,
@@ -13,7 +14,9 @@ import {
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 
-const CONTROL_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
+// Also hidden characters (zero-width, soft hyphen, right-to-left overrides) used to sneak things past filters.
+const CONTROL_CHARS =
+  /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF\u00AD]/g;
 
 /** Trim, normalise line endings and drop invisible control characters. */
 function clean(value: unknown): string {
@@ -68,6 +71,14 @@ export function validateNewQuest(input: unknown): Result<NewQuestInput> {
   if (location.length > LIMITS.location)
     return { ok: false, error: `City can be at most ${LIMITS.location} characters.` };
 
+  const problem = scanFields([
+    { label: "title", text: title },
+    { label: "details", text: details },
+    { label: "tags", text: tags.join(" ") },
+    { label: "city", text: location },
+  ]);
+  if (problem) return { ok: false, error: problem };
+
   return {
     ok: true,
     value: {
@@ -82,6 +93,11 @@ export function validateNewQuest(input: unknown): Result<NewQuestInput> {
   };
 }
 
+const BLOCKED_HOSTS = [
+  "bit.ly", "tinyurl.com", "t.co", "goo.gl", "is.gd", "cutt.ly", "rebrand.ly", "shorturl.at",
+  "discord.gg", "discord.com", "discordapp.com", "t.me", "wa.me", "linktr.ee",
+];
+
 /** Only plain http(s) links, no logins in the URL. Returns the cleaned URL or null. */
 export function cleanPortfolioUrl(raw: string): string | null {
   const text = raw.trim();
@@ -91,7 +107,12 @@ export function cleanPortfolioUrl(raw: string): string | null {
     const url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(text) ? text : `https://${text}`);
     if (url.protocol !== "https:" && url.protocol !== "http:") return null;
     if (url.username || url.password) return null;
-    if (!url.hostname.includes(".")) return null;
+    const host = url.hostname.toLowerCase();
+    if (!host.includes(".")) return null;
+    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(":")) return null; // raw IP addresses
+    if (host.split(".").some((part) => part.startsWith("xn--"))) return null; // look-alike domains
+    // Link shorteners and invite links hide where they lead.
+    if (BLOCKED_HOSTS.some((h) => host === h || host.endsWith(`.${h}`))) return null;
     return url.toString();
   } catch {
     return null;
@@ -103,6 +124,8 @@ export function validateProfile(input: unknown): Result<ProfileInput> {
   const bio = clean(input["bio"]);
   if (bio.length > LIMITS.bio)
     return { ok: false, error: `Bio can be at most ${LIMITS.bio} characters.` };
+  const problem = scanFields([{ label: "bio", text: bio }]);
+  if (problem) return { ok: false, error: problem };
   const portfolioRaw = typeof input["portfolioUrl"] === "string" ? input["portfolioUrl"] : "";
   const portfolioUrl = cleanPortfolioUrl(portfolioRaw);
   if (portfolioUrl === null)

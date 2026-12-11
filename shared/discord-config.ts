@@ -12,6 +12,9 @@
  * Any entry still set to "TODO" is ignored until it's filled in.
  */
 
+/** Permanent invite (never expires, unlimited uses) for people who aren't in the server yet. */
+export const DISCORD_INVITE_URL = "https://discord.gg/BbP7BZbQdt";
+
 export const GUILD_ID: string = "758426853798051850";
 
 export type TrustRoleKey =
@@ -62,7 +65,7 @@ export const TRUST_ROLES: Record<TrustRoleKey, TrustRoleInfo> = {
   yearOneFam: {
     id: "890623585381679104",
     name: "Year One Fam",
-    meaning: "Joined in the server's first year (from 25 Sep 2020)",
+    meaning: "Joined in the server's first year (the server was created on 24 Sep 2020)",
   },
   crew5k: { id: "872368995347607572", name: "5K Crew", meaning: "Joined before the server hit 5,000 members" },
   crew10k: {

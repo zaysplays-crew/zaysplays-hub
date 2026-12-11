@@ -59,3 +59,15 @@
   gap: var(--sp-3);
   margin-top: var(--sp-2);
 }
+/* A full web address shown for the member to check with their own eyes. */
+.confirm__message .confirm__link {
+  padding: var(--sp-2) var(--sp-3);
+  border: 2px solid var(--c-ink);
+  border-radius: var(--r-sm);
+  background: #fff;
+  color: var(--c-ink);
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+  user-select: all;
+}

@@ -117,7 +117,21 @@
   background: var(--c-taxi);
   color: var(--c-taxi-ink);
 }
+/* Long display names get "…" instead of stretching the top bar. */
+.whoami__name {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.site-footer__dot {
+  margin-inline: 0.75em;
+}
 .whoami {
+  max-width: 100%;
+  min-width: 0;
   margin-left: auto;
   display: flex;
   align-items: center;

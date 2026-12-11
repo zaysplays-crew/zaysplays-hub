@@ -118,6 +118,16 @@ img {
 .btn--danger-outline:hover {
   box-shadow: 5px 5px 0 var(--c-red);
 }
+.btn--discord {
+  background: var(--c-discord);
+  color: #fff;
+}
+/* A button that is "empty" (e.g. no portfolio yet) but still explains itself when clicked. */
+.btn--empty {
+  border-style: dashed;
+  box-shadow: none;
+  color: var(--c-ink-muted);
+}
 .btn--ghost {
   background: transparent;
   color: var(--c-on-wall);

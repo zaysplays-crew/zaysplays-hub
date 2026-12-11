@@ -12,6 +12,8 @@ import {
   toMemberRecord,
 } from "./discord";
 import { toMember, type MemberRow } from "./db";
+import { moderateProfile } from "./moderation";
+import { limit, RULES } from "./ratelimit";
 import { endSession, startSession, type AppEnv } from "./session";
 
 const STATE_COOKIE = "sqb_oauth_state";
@@ -21,7 +23,7 @@ export const auth = new Hono<AppEnv>();
 const redirectUriFor = (url: string): string => new URL("/api/auth/callback", url).toString();
 const back = (reason: string): string => `/quests?login=${reason}`;
 
-auth.get("/login", (c) => {
+auth.get("/login", limit(RULES.loginStart), (c) => {
   const clientId = c.env.DISCORD_CLIENT_ID;
   if (!clientId || !c.env.DISCORD_CLIENT_SECRET || GUILD_ID === "TODO") {
     return c.redirect(back("not-configured"));
@@ -38,7 +40,7 @@ auth.get("/login", (c) => {
   return c.redirect(authorizeUrl(clientId, redirectUriFor(c.req.url), state));
 });
 
-auth.get("/callback", async (c) => {
+auth.get("/callback", limit(RULES.loginCallback), async (c) => {
   const expected = getCookie(c, STATE_COOKIE);
   deleteCookie(c, STATE_COOKIE, { path: "/api/auth" });
 
@@ -110,11 +112,13 @@ me.get("/", (c) => {
   return c.json({ member: row ? toMember(row) : null });
 });
 
-me.put("/profile", async (c) => {
+me.put("/profile", limit(RULES.saveProfile), async (c) => {
   const row = c.get("member");
   if (!row) return c.json({ error: "Log in first." }, 401);
   const parsed = validateProfile(await c.req.json().catch(() => null));
   if (!parsed.ok) return c.json({ error: parsed.error }, 400);
+  const rudeness = moderateProfile(parsed.value);
+  if (rudeness) return c.json({ error: rudeness }, 400);
   const { bio, portfolioUrl } = parsed.value;
   await c.env.DB
     .prepare("UPDATE members SET bio = ?, portfolio_url = ? WHERE id = ?")
@@ -128,7 +132,7 @@ me.put("/profile", async (c) => {
 });
 
 /** "Delete my data": removes the member, their cards and every login session. */
-me.delete("/", async (c) => {
+me.delete("/", limit(RULES.deleteAccount), async (c) => {
   const row = c.get("member");
   if (!row) return c.json({ error: "Log in first." }, 401);
   await c.env.DB.batch([

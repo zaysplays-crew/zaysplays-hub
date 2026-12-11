@@ -4,6 +4,8 @@ import { QUEST_KINDS } from "../../shared/types";
 import { formatDuration, type TrustResult } from "../../shared/trust";
 import { TRUST_ROLES } from "../../shared/discord-config";
 import { useSession } from "../session/session";
+import { useToast } from "./Toast";
+import { useConfirm } from "./ConfirmDialog";
 import { Avatar } from "./Avatar";
 import { TrustPill } from "./TrustPill";
 import "./QuestCard.css";
@@ -42,11 +44,36 @@ export function QuestCard({
   const { mode, me } = useSession();
   const demo = mode === "demo";
   const isMine = me?.id === author.id;
+  const toast = useToast();
+  const confirm = useConfirm();
   const [flipped, setFlipped] = useState(false);
   const toBackBtn = useRef<HTMLButtonElement>(null);
   const toFrontBtn = useRef<HTMLButtonElement>(null);
   const kind = QUEST_KINDS[quest.kind];
   const left = daysLeft(quest.expiresAt);
+
+  /**
+   * Portfolio links are written by members, so we always show the full address and ask first.
+   * It's a last line of defence in case a bad link ever slips past the checks on save.
+   * (A button, not a plain link, so middle-click and "open in new tab" can't skip the question.)
+   */
+  const openPortfolio = async (url: string): Promise<void> => {
+    const ok = await confirm({
+      title: "Leave the board?",
+      message: (
+        <>
+          <p>
+            You're about to open a link that {isMine ? "you" : author.displayName} added. We can't vouch for what's on the other side:
+          </p>
+          <p className="confirm__link">{url}</p>
+          <p>Only carry on if it looks right to you. Want to go there?</p>
+        </>
+      ),
+      confirmLabel: "Yes, open it",
+      cancelLabel: "No, stay here",
+    });
+    if (ok) window.open(url, "_blank", "noopener,noreferrer");
+  };
 
   const flip = (toBack: boolean): void => {
     setFlipped(toBack);
@@ -83,7 +110,12 @@ export function QuestCard({
           )}
           <div className="quest__by">
             <Avatar member={author} size={36} />
-            <span className="quest__by-name">{author.displayName}</span>
+            <span className="quest__by-text">
+              <span className="quest__by-name" title={author.displayName}>
+                {author.displayName}
+              </span>
+              <span className="quest__by-handle">@{author.handle}</span>
+            </span>
             <TrustPill trust={trust} name={author.displayName} />
           </div>
           <div className="quest__foot">
@@ -157,10 +189,24 @@ export function QuestCard({
                 DM on Discord
               </a>
             )}
-            {author.portfolioUrl && /^https?:\/\//i.test(author.portfolioUrl) && (
-              <a className="btn" href={author.portfolioUrl} target="_blank" rel="noopener noreferrer nofollow">
+            {author.portfolioUrl && /^https?:\/\//i.test(author.portfolioUrl) ? (
+              <button type="button" className="btn" onClick={() => void openPortfolio(author.portfolioUrl ?? "")}>
                 Portfolio
-              </a>
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn btn--empty"
+                onClick={() =>
+                  toast(
+                    isMine
+                      ? "You haven't added a portfolio yet. Add one on the “My card” page."
+                      : `${author.displayName} hasn't added a portfolio yet. Try asking them over DM!`,
+                  )
+                }
+              >
+                Portfolio
+              </button>
             )}
           </div>
           <button ref={toFrontBtn} type="button" className="quest__flip" onClick={() => flip(false)}>

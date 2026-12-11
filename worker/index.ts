@@ -5,6 +5,7 @@
 import { Hono } from "hono";
 import { auth, me } from "./auth";
 import { quests } from "./quests";
+import { limit, RULES } from "./ratelimit";
 import { loadMember, type AppEnv } from "./session";
 
 export type { Env } from "./session";
@@ -18,11 +19,17 @@ app.use("/api/*", async (c, next) => {
   c.header("X-Content-Type-Options", "nosniff");
 });
 
-// CSRF guard: anything that changes data must come from our own pages.
+const MAX_BODY_BYTES = 16_384; // our biggest request is a ~1 KB quest
+
+// Guards for anything that changes data: it must come from our own pages, and stay small.
 app.use("/api/*", async (c, next) => {
   if (!["GET", "HEAD", "OPTIONS"].includes(c.req.method)) {
     if (c.req.header("Origin") !== new URL(c.req.url).origin) {
       return c.json({ error: "Request blocked: wrong origin." }, 403);
+    }
+    const size = Number(c.req.header("Content-Length") ?? 0);
+    if (size > MAX_BODY_BYTES || c.req.header("Transfer-Encoding")) {
+      return c.json({ error: "That request is too large." }, 413);
     }
   }
   await next();
@@ -31,6 +38,12 @@ app.use("/api/*", async (c, next) => {
 app.get("/api/health", (c) => c.json({ ok: true, service: "side-quest-board" }));
 
 app.use("/api/*", loadMember);
+
+// Safety net: no one can change things more than 30 times a minute, whatever they do.
+app.use("/api/*", async (c, next) => {
+  if (["GET", "HEAD", "OPTIONS"].includes(c.req.method)) return next();
+  return limit(RULES.write)(c, next);
+});
 app.route("/api/auth", auth);
 app.route("/api/me", me);
 app.route("/api/quests", quests);

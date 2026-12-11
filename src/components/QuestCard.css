@@ -134,9 +134,25 @@
   padding-top: var(--sp-3);
   border-top: 1.5px dashed var(--c-line);
 }
+.quest__by-text {
+  display: grid;
+  min-width: 0;
+  max-width: 11rem;
+  line-height: 1.2;
+}
 .quest__by-name {
   font-weight: 700;
   font-size: var(--fs-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.quest__by-handle {
+  font-size: var(--fs-xs);
+  color: var(--c-ink-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .quest__flip {
@@ -164,10 +180,12 @@
 }
 .quest__person-name {
   font-size: var(--fs-lg);
+  overflow-wrap: anywhere;
 }
 .quest__handle {
   color: var(--c-ink-muted);
   font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
 }
 .quest__bio {
   font-size: var(--fs-sm);

@@ -1,0 +1,109 @@
+.whats-new {
+  display: grid;
+  gap: var(--sp-4);
+  max-width: 46rem;
+  margin-inline: auto;
+}
+.whats-new__lede {
+  color: var(--c-on-wall-muted);
+}
+.whats-new__how summary {
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  cursor: pointer;
+}
+.whats-new__how p,
+.whats-new__how ul {
+  margin-top: var(--sp-2);
+}
+.whats-new__how ul {
+  padding-left: var(--sp-5);
+}
+.whats-new__list {
+  display: grid;
+  gap: var(--sp-5);
+  list-style: none;
+  padding: 0;
+  margin-top: var(--sp-3);
+}
+
+.release {
+  display: grid;
+  gap: var(--sp-3);
+}
+/* The newest release stands out like the other highlighted things on the site. */
+.release[data-latest="true"] {
+  background: var(--c-taxi);
+  color: var(--c-taxi-ink);
+}
+.release__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+}
+.release__version {
+  font-size: var(--fs-xl);
+  line-height: 1;
+}
+.release__v {
+  opacity: 0.5;
+  margin-right: 0.05em;
+}
+.release__badges {
+  display: flex;
+  gap: var(--sp-2);
+}
+.release__badge {
+  padding: var(--sp-1) var(--sp-3);
+  border: 2px solid currentColor;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.release__badge--latest {
+  background: var(--c-ink);
+  border-color: var(--c-ink);
+  color: var(--c-taxi);
+}
+.release__date {
+  margin-left: auto;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--c-ink-muted);
+}
+.release[data-latest="true"] .release__date {
+  color: var(--c-taxi-ink);
+}
+.release__title {
+  font: 800 var(--fs-lg) / 1.2 var(--font-display);
+}
+.release__group h3 {
+  font-size: var(--fs-md);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: var(--sp-1);
+}
+.release__group ul {
+  display: grid;
+  gap: var(--sp-2);
+  padding-left: var(--sp-5);
+  list-style: disc; /* solid bullets so each point stands out */
+  font-size: var(--fs-sm); /* a step smaller than the NEW / IMPROVED / FIXED headings */
+}
+.release__group li::marker {
+  font-size: 1.15em;
+}
+.whats-new__how summary::after {
+  content: "+";
+  margin-left: auto;
+  font-size: var(--fs-lg);
+  font-weight: 800;
+}
+.whats-new__how[open] summary::after {
+  content: "−";
+}

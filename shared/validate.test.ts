@@ -50,6 +50,21 @@ describe("validateNewQuest", () => {
     expect(parseTags(["x".repeat(25), "ok"])).toEqual(["ok"]);
   });
 
+  it("refuses links, contact details and scam phrasing, naming the field", () => {
+    const link = validateNewQuest({ ...good, details: "apply at evil.com" });
+    expect(!link.ok && link.error).toContain("details");
+    expect(validateNewQuest({ ...good, title: "DM me on whatsapp" }).ok).toBe(false);
+    expect(validateNewQuest({ ...good, tags: ["evil.com"] }).ok).toBe(false);
+    expect(validateNewQuest({ ...good, location: "https://x.co" }).ok).toBe(false);
+    expect(validateNewQuest({ ...good, details: "pay a registration fee" }).ok).toBe(false);
+    expect(validateProfile({ bio: "see my site evil.com", portfolioUrl: "" }).ok).toBe(false);
+  });
+
+  it("strips hidden characters", () => {
+    const r = validateNewQuest({ ...good, title: "Hi\u200B there\u202E" });
+    expect(r.ok && r.value.title).toBe("Hi there");
+  });
+
   it("leaves out an empty location", () => {
     const r = validateNewQuest({ ...good, location: "  " });
     expect(r.ok && "location" in r.value).toBe(false);
@@ -66,6 +81,11 @@ describe("portfolio links and profile", () => {
     expect(cleanPortfolioUrl("https://user:pw@example.com")).toBeNull();
     expect(cleanPortfolioUrl("not a url")).toBeNull();
     expect(cleanPortfolioUrl("https://localhost")).toBeNull();
+    expect(cleanPortfolioUrl("https://bit.ly/abc")).toBeNull();
+    expect(cleanPortfolioUrl("https://discord.gg/abc")).toBeNull();
+    expect(cleanPortfolioUrl("http://192.168.0.1/x")).toBeNull();
+    expect(cleanPortfolioUrl("https://xn--pple-43d.com")).toBeNull();
+    expect(cleanPortfolioUrl("https://me.github.io/work")).toBe("https://me.github.io/work");
   });
 
   it("validates a profile", () => {

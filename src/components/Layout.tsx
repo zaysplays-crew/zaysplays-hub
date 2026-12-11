@@ -1,7 +1,11 @@
 import { useEffect, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { useSession } from "../session/session";
+import { CURRENT_VERSION } from "../../shared/changelog";
+import { DISCORD_INVITE_URL } from "../../shared/discord-config";
 import { Avatar } from "./Avatar";
+import { useConfirm } from "./ConfirmDialog";
+import { JoinDiscordButton } from "./JoinDiscordButton";
 import { TRUST_FAQ_PATH } from "./TrustPill";
 import "./Layout.css";
 
@@ -44,7 +48,17 @@ function ScrollToTop(): null {
 }
 
 export function Layout(): ReactNode {
-  const { me, logout } = useSession();
+  const { me, loading, logout } = useSession();
+  const confirm = useConfirm();
+  const onLogout = async (): Promise<void> => {
+    const sure = await confirm({
+      title: "Log out?",
+      message: "You'll need to log in with Discord again to browse or post.",
+      confirmLabel: "Yes, log me out",
+      cancelLabel: "Stay logged in",
+    });
+    if (sure) await logout();
+  };
   const { pathname } = useLocation();
   const onHome = pathname === "/";
   return (
@@ -66,14 +80,20 @@ export function Layout(): ReactNode {
           <NavLink to="/quests/new">Post a quest</NavLink>
           {me && <NavLink to="/profile">My card</NavLink>}
           <NavLink to={TRUST_FAQ_PATH}>How trust works</NavLink>
+          <NavLink to="/whats-new">What's New?</NavLink>
         </nav>
+        {!me && !loading && (
+          <div className="whoami">
+            <JoinDiscordButton label="Join server" />
+          </div>
+        )}
         {me && (
           <div className="whoami">
             <Avatar member={me} size={36} />
-            <span>
+            <span className="whoami__name" title={me.displayName}>
               Hi, <strong>{me.displayName}</strong>
             </span>
-            <button type="button" className="btn btn--ghost" onClick={() => void logout()}>
+            <button type="button" className="btn btn--ghost" onClick={() => void onLogout()}>
               Log out
             </button>
           </div>
@@ -88,8 +108,15 @@ export function Layout(): ReactNode {
           project, not affiliated with José Covaco.
         </p>
         <p>
-          Open source.{" "}
-          <Link to={TRUST_FAQ_PATH}>How trust pills work</Link>.
+          Open source
+          <span className="site-footer__dot" aria-hidden="true">·</span>
+          <Link to={TRUST_FAQ_PATH}>How trust pills work</Link>
+          <span className="site-footer__dot" aria-hidden="true">·</span>
+          <a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">
+            Join the Discord server
+          </a>
+          <span className="site-footer__dot" aria-hidden="true">·</span>
+          <Link to="/whats-new">What's New?</Link> (v{CURRENT_VERSION})
         </p>
       </footer>
     </>

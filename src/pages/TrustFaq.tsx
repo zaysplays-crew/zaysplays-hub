@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { TRUST_ROLES, type TrustRoleKey } from "../../shared/discord-config";
 import { RULES, TIER_ORDER, TIERS } from "../../shared/trust";
 import { QUEST_LIFETIME_DAYS } from "../../shared/types";
+import { JoinDiscordButton } from "../components/JoinDiscordButton";
 import { TierBadge } from "../components/TrustPill";
 
 /** Everything here is generated from shared/trust.ts, so it can't drift from the real rules. */
@@ -69,6 +70,9 @@ export function TrustFaq(): ReactNode {
             posts.
           </li>
         </ul>
+        <p>
+          Not in the server yet? <JoinDiscordButton />
+        </p>
       </section>
 
       <section className="panel">

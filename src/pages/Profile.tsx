@@ -1,5 +1,6 @@
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { useNavigate } from "react-router";
+import { scanFields } from "../../shared/moderation";
 import { LIMITS } from "../../shared/types";
 import { useConfirm } from "../components/ConfirmDialog";
 import { Gate } from "../components/Gate";
@@ -24,6 +25,7 @@ function ProfileForm(): ReactNode {
   const [saving, setSaving] = useState(false);
 
   if (!me) return null;
+  const bioProblem = scanFields([{ label: "bio", text: bio }]);
 
   const onSubmit = async (e: FormEvent): Promise<void> => {
     e.preventDefault();
@@ -81,7 +83,7 @@ function ProfileForm(): ReactNode {
             placeholder="What you do, what you're into, how you like to work."
           />
           <small id={`${uid}-bio-hint`}>
-            {bio.length}/{LIMITS.bio}
+            {bio.length}/{LIMITS.bio}. Plain text only: no links, emails or phone numbers.
           </small>
         </div>
 
@@ -98,12 +100,17 @@ function ProfileForm(): ReactNode {
           />
         </div>
 
+        {bioProblem && (
+          <p className="form-error" role="status">
+            {bioProblem}
+          </p>
+        )}
         {message && (
           <p className={message.ok ? "toast" : "form-error"} role={message.ok ? "status" : "alert"}>
             {message.text}
           </p>
         )}
-        <button type="submit" className="btn btn--taxi" disabled={saving}>
+        <button type="submit" className="btn btn--taxi" disabled={saving || bioProblem !== null}>
           {saving ? "Saving…" : "Save my card"}
         </button>
       </form>

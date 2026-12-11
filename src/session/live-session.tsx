@@ -1,13 +1,14 @@
 /** The real thing: Discord login, with the board stored in the database via /api. */
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Member, NewQuestInput, ProfileInput, Quest } from "../../shared/types";
+import { useToast } from "../components/Toast";
 import { SessionContext, trustFor, type Session } from "./session";
 
 /** Calls our own API. Returns data, or a friendly error message. */
 async function api<T>(
   path: string,
   init?: { method?: string; body?: unknown },
-): Promise<{ data: T } | { error: string }> {
+): Promise<{ data: T } | { error: string; status: number }> {
   try {
     const res = await fetch(path, {
       method: init?.method ?? "GET",
@@ -15,14 +16,17 @@ async function api<T>(
       body: init?.body !== undefined ? JSON.stringify(init.body) : undefined,
     });
     const json = (await res.json().catch(() => null)) as { error?: string } | null;
-    if (!res.ok) return { error: json?.error ?? "Something went wrong. Try again in a moment." };
+    if (!res.ok) {
+      return { error: json?.error ?? "Something went wrong. Try again in a moment.", status: res.status };
+    }
     return { data: json as T };
   } catch {
-    return { error: "Couldn't reach the server. Check your connection and try again." };
+    return { error: "Couldn't reach the server. Check your connection and try again.", status: 0 };
   }
 }
 
 export function LiveSessionProvider({ children }: { children: ReactNode }): ReactNode {
+  const toast = useToast();
   const [loading, setLoading] = useState(true);
   const [me, setMe] = useState<Member | null>(null);
   const [quests, setQuests] = useState<Quest[]>([]);
@@ -30,11 +34,21 @@ export function LiveSessionProvider({ children }: { children: ReactNode }): Reac
   const [questsError, setQuestsError] = useState<string | null>(null);
   const [questsLoaded, setQuestsLoaded] = useState(false);
 
+  /** Like `api`, but pops a toast when the server says "slow down" (HTTP 429). */
+  const request = useCallback(
+    async <T,>(path: string, init?: { method?: string; body?: unknown }) => {
+      const r = await api<T>(path, init);
+      if ("error" in r && r.status === 429) toast(r.error);
+      return r;
+    },
+    [toast],
+  );
+
   const myTrust = useMemo(() => (me ? trustFor(me) : null), [me]);
   const canView = myTrust?.gate.canView === true;
 
   const loadQuests = useCallback(async (): Promise<void> => {
-    const r = await api<{ quests: Quest[]; members: Member[] }>("/api/quests");
+    const r = await request<{ quests: Quest[]; members: Member[] }>("/api/quests");
     setQuestsLoaded(true);
     if ("error" in r) {
       setQuestsError(r.error);
@@ -43,11 +57,11 @@ export function LiveSessionProvider({ children }: { children: ReactNode }): Reac
     setQuestsError(null);
     setQuests(r.data.quests);
     setAuthors(r.data.members);
-  }, []);
+  }, [request]);
 
   useEffect(() => {
     let cancelled = false;
-    void api<{ member: Member | null }>("/api/me").then((r) => {
+    void request<{ member: Member | null }>("/api/me").then((r) => {
       if (cancelled) return;
       if ("data" in r) setMe(r.data.member);
       setLoading(false);
@@ -79,33 +93,33 @@ export function LiveSessionProvider({ children }: { children: ReactNode }): Reac
     trustOf: trustFor,
     login: () => window.location.assign("/api/auth/login"),
     logout: async () => {
-      await api("/api/auth/logout", { method: "POST" });
+      await request("/api/auth/logout", { method: "POST" });
       setMe(null);
       setQuests([]);
       setAuthors([]);
       setQuestsLoaded(false);
     },
     addQuest: async (input: NewQuestInput) => {
-      const r = await api<{ quest: Quest }>("/api/quests", { method: "POST", body: input });
+      const r = await request<{ quest: Quest }>("/api/quests", { method: "POST", body: input });
       if ("error" in r) return r.error;
       await loadQuests();
       return null;
     },
     removeQuest: async (id) => {
-      const r = await api(`/api/quests/${encodeURIComponent(id)}`, { method: "DELETE" });
+      const r = await request(`/api/quests/${encodeURIComponent(id)}`, { method: "DELETE" });
       if ("error" in r) return r.error;
       await loadQuests();
       return null;
     },
     saveProfile: async (input: ProfileInput) => {
-      const r = await api<{ member: Member | null }>("/api/me/profile", { method: "PUT", body: input });
+      const r = await request<{ member: Member | null }>("/api/me/profile", { method: "PUT", body: input });
       if ("error" in r) return r.error;
       setMe(r.data.member);
       await loadQuests();
       return null;
     },
     deleteAccount: async () => {
-      const r = await api("/api/me", { method: "DELETE" });
+      const r = await request("/api/me", { method: "DELETE" });
       if ("error" in r) return r.error;
       setMe(null);
       setQuests([]);

@@ -14,6 +14,7 @@ import {
 import { Gate } from "../components/Gate";
 import { QuestCard } from "../components/QuestCard";
 import { useSession } from "../session/session";
+import { scanFields } from "../../shared/moderation";
 import { parseTags } from "../../shared/validate";
 
 export function NewQuest(): ReactNode {
@@ -42,6 +43,13 @@ function NewQuestForm(): ReactNode {
 
   const liveMine = quests.filter((q) => q.authorId === me.id).length;
   const full = liveMine >= LIMITS.activeQuestsPerMember;
+  // Same rules the server applies (links, contact details, scam phrasing), shown as you type.
+  const textProblem = scanFields([
+    { label: "title", text: title },
+    { label: "details", text: details },
+    { label: "tags", text: tagsRaw },
+    { label: "city", text: location },
+  ]);
 
   const now = new Date();
   const draft: Quest = {
@@ -129,8 +137,8 @@ function NewQuestForm(): ReactNode {
             onChange={(e) => setDetails(e.target.value)}
           />
           <small id={`${uid}-details-hint`}>
-            {details.length}/{LIMITS.details}. Never share phone numbers or addresses here. People
-            reach you via Discord DM.
+            {details.length}/{LIMITS.details}. No links, phone numbers or emails: people reach you via
+            Discord DM.
           </small>
         </div>
 
@@ -167,6 +175,11 @@ function NewQuestForm(): ReactNode {
           Your card stays up for {QUEST_LIFETIME_DAYS} days, then quietly expires so the board stays
           fresh.
         </p>
+        {textProblem && (
+          <p className="form-error" role="status">
+            {textProblem}
+          </p>
+        )}
         {full && (
           <p className="form-error" role="status">
             You already have {liveMine} of {LIMITS.activeQuestsPerMember} live quests. Take one down
@@ -178,13 +191,22 @@ function NewQuestForm(): ReactNode {
             {error}
           </p>
         )}
-        <button type="submit" className="btn btn--taxi" disabled={saving || full}>
+        <button type="submit" className="btn btn--taxi" disabled={saving || full || textProblem !== null}>
           {saving ? "Pinning…" : "Pin it to the board 📌"}
         </button>
       </form>
 
       <aside className="compose__preview" aria-label="Live preview">
-        <p className="compose__preview-label">Live preview (tap “Who's this?” to see your back side)</p>
+        <div className="preview-head">
+          <span className="preview-head__pill">
+            <span className="preview-head__dot" aria-hidden="true" />
+            Live preview
+          </span>
+          <p className="preview-head__hint">
+            <span className="preview-head__icon" aria-hidden="true">↻</span>
+            Tap “Who's this?” on the card to peek at your back side.
+          </p>
+        </div>
         <QuestCard quest={draft} author={me} trust={myTrust} />
       </aside>
     </div>

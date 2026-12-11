@@ -16,6 +16,8 @@ import { NewQuest } from "./pages/NewQuest";
 import { Profile } from "./pages/Profile";
 import { TrustFaq } from "./pages/TrustFaq";
 import { NotFound } from "./pages/NotFound";
+import { WhatsNew } from "./pages/WhatsNew";
+import { ToastProvider } from "./components/Toast";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("#root missing from index.html");
@@ -25,21 +27,24 @@ const SessionProvider = import.meta.env.MODE === "demo" ? DemoSessionProvider : 
 
 createRoot(root).render(
   <StrictMode>
-    <SessionProvider>
-      <ConfirmProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route index element={<Home />} />
-            <Route path="quests" element={<Board />} />
-            <Route path="quests/new" element={<NewQuest />} />
-            <Route path="profile" element={<Profile />} />
-            <Route path="quests/how-trust-works" element={<TrustFaq />} />
-            <Route path="*" element={<NotFound />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-      </ConfirmProvider>
-    </SessionProvider>
+    <ToastProvider>
+      <SessionProvider>
+        <ConfirmProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route element={<Layout />}>
+                <Route index element={<Home />} />
+                <Route path="quests" element={<Board />} />
+                <Route path="quests/new" element={<NewQuest />} />
+                <Route path="whats-new" element={<WhatsNew />} />
+                <Route path="profile" element={<Profile />} />
+                <Route path="quests/how-trust-works" element={<TrustFaq />} />
+                <Route path="*" element={<NotFound />} />
+              </Route>
+            </Routes>
+          </BrowserRouter>
+        </ConfirmProvider>
+      </SessionProvider>
+    </ToastProvider>
   </StrictMode>,
 );

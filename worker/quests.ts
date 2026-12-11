@@ -3,6 +3,8 @@ import { Hono, type Context } from "hono";
 import { LIMITS, QUEST_LIFETIME_DAYS } from "../shared/types";
 import { validateNewQuest } from "../shared/validate";
 import { toMember, toQuest, trustOfRow, type MemberRow, type QuestRow } from "./db";
+import { moderateQuest } from "./moderation";
+import { limit, RULES } from "./ratelimit";
 import type { AppEnv } from "./session";
 
 export const quests = new Hono<AppEnv>();
@@ -40,12 +42,14 @@ quests.get("/", async (c) => {
   });
 });
 
-quests.post("/", async (c) => {
+quests.post("/", limit(RULES.postQuest), async (c) => {
   const g = guard(c, "post");
   if ("fail" in g) return g.fail;
   const parsed = validateNewQuest(await c.req.json().catch(() => null));
   if (!parsed.ok) return c.json({ error: parsed.error }, 400);
   const q = parsed.value;
+  const rudeness = moderateQuest(q);
+  if (rudeness) return c.json({ error: rudeness }, 400);
 
   const now = new Date();
   const nowIso = now.toISOString();
@@ -93,7 +97,7 @@ quests.post("/", async (c) => {
 });
 
 /** The author can take their own card down. Server staff (Crew tier) can take down any. */
-quests.delete("/:id", async (c) => {
+quests.delete("/:id", limit(RULES.removeQuest), async (c) => {
   const g = guard(c, "view");
   if ("fail" in g) return g.fail;
   const id = c.req.param("id");

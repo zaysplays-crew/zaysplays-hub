@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link, useSearchParams } from "react-router";
 import { RULES } from "../../shared/trust";
 import { useSession } from "../session/session";
+import { JoinDiscordButton } from "./JoinDiscordButton";
 import { TRUST_FAQ_PATH } from "./TrustPill";
 
 /** Shown when Discord login bounces back to us with a reason (?login=...). */
@@ -48,6 +49,10 @@ export function Gate({ need, children }: { need: "view" | "post"; children: Reac
         <button type="button" className="btn btn--taxi" onClick={login}>
           Log in with Discord
         </button>
+        <div className="gate__join">
+          <p>Not in the server yet?</p>
+          <JoinDiscordButton />
+        </div>
         {mode === "demo" && (
           <p className="gate__note">
             Demo: this logs you in as a fake member. Switch members in the bar at the top to see

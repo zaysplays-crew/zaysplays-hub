@@ -1,0 +1,77 @@
+.toasts {
+  position: fixed;
+  z-index: 50;
+  right: var(--sp-4);
+  bottom: var(--sp-4);
+  left: var(--sp-4);
+  display: grid;
+  justify-items: end;
+  gap: var(--sp-3);
+  pointer-events: none; /* only the toasts themselves catch clicks */
+}
+.toast-pop {
+  position: relative;
+  overflow: hidden;
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  width: min(100%, 24rem);
+  padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4);
+  background: var(--c-paper);
+  color: var(--c-ink);
+  border: var(--border);
+  border-left: 8px solid var(--c-taxi);
+  border-radius: var(--r-sm);
+  box-shadow: var(--shadow-pop);
+  animation: toast-in var(--dur-base) var(--ease-spring);
+}
+.toast-pop p {
+  flex: 1;
+  padding-block: var(--sp-1);
+}
+.toast-pop button {
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  margin: calc(var(--sp-3) * -1) calc(var(--sp-3) * -1) 0 0;
+  background: none;
+  border: 0;
+  color: var(--c-ink-muted);
+  font: inherit;
+  cursor: pointer;
+}
+.toast-pop button:hover {
+  color: var(--c-ink);
+}
+/* The line that shrinks as the toast's time runs out. Paused while hovered or focused. */
+.toast-pop__timer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--c-taxi);
+  transform-origin: left;
+  animation: toast-drain linear forwards;
+}
+.toast-pop[data-paused="true"] .toast-pop__timer {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast-pop__timer {
+    animation: none;
+    display: none;
+  }
+}
+@keyframes toast-drain {
+  to {
+    transform: scaleX(0);
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
