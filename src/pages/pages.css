@@ -330,6 +330,37 @@
   display: grid;
   gap: var(--sp-2);
 }
+/* Quick answers: tap a question to open it. */
+.qa__item {
+  border-top: 1.5px dashed var(--c-line);
+}
+.qa__item:first-child {
+  border-top: 0;
+}
+.qa__item summary {
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding-block: var(--sp-1);
+  font-weight: 700;
+  cursor: pointer;
+}
+.qa__item summary::after {
+  content: "+";
+  margin-left: auto;
+  font-size: var(--fs-lg);
+  font-weight: 800;
+}
+.qa__item[open] summary::after {
+  content: "−";
+}
+.qa__answer {
+  display: grid;
+  gap: var(--sp-2);
+  padding-bottom: var(--sp-3);
+  color: var(--c-ink-muted);
+}
 .tier-table {
   width: 100%;
   margin-top: var(--sp-4);

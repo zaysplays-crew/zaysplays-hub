@@ -17,6 +17,7 @@ import { Profile } from "./pages/Profile";
 import { TrustFaq } from "./pages/TrustFaq";
 import { NotFound } from "./pages/NotFound";
 import { WhatsNew } from "./pages/WhatsNew";
+import { AboutPrivacy } from "./pages/AboutPrivacy";
 import { ToastProvider } from "./components/Toast";
 
 const root = document.getElementById("root");
@@ -37,6 +38,7 @@ createRoot(root).render(
                 <Route path="quests" element={<Board />} />
                 <Route path="quests/new" element={<NewQuest />} />
                 <Route path="whats-new" element={<WhatsNew />} />
+                <Route path="about" element={<AboutPrivacy />} />
                 <Route path="profile" element={<Profile />} />
                 <Route path="quests/how-trust-works" element={<TrustFaq />} />
                 <Route path="*" element={<NotFound />} />

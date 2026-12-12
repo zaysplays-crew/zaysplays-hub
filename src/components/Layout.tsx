@@ -7,6 +7,8 @@ import { Avatar } from "./Avatar";
 import { useConfirm } from "./ConfirmDialog";
 import { JoinDiscordButton } from "./JoinDiscordButton";
 import { TRUST_FAQ_PATH } from "./TrustPill";
+import { ABOUT_PATH } from "../pages/AboutPrivacy";
+import { REPO_URL } from "../../shared/links";
 import "./Layout.css";
 
 function DemoBar(): ReactNode {
@@ -108,9 +110,11 @@ export function Layout(): ReactNode {
           project, not affiliated with José Covaco.
         </p>
         <p>
-          Open source
+          <a href={REPO_URL} target="_blank" rel="noopener noreferrer">Open source</a>
           <span className="site-footer__dot" aria-hidden="true">·</span>
           <Link to={TRUST_FAQ_PATH}>How trust pills work</Link>
+          <span className="site-footer__dot" aria-hidden="true">·</span>
+          <Link to={ABOUT_PATH}>Q&amp;A &amp; privacy</Link>
           <span className="site-footer__dot" aria-hidden="true">·</span>
           <a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">
             Join the Discord server

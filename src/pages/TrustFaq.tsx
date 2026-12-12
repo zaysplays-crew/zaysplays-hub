@@ -5,6 +5,7 @@ import { RULES, TIER_ORDER, TIERS } from "../../shared/trust";
 import { QUEST_LIFETIME_DAYS } from "../../shared/types";
 import { JoinDiscordButton } from "../components/JoinDiscordButton";
 import { TierBadge } from "../components/TrustPill";
+import { ABOUT_PATH } from "./AboutPrivacy";
 
 /** Everything here is generated from shared/trust.ts, so it can't drift from the real rules. */
 export function TrustFaq(): ReactNode {
@@ -15,6 +16,11 @@ export function TrustFaq(): ReactNode {
         Every card shows a coloured pill next to the poster's name. It tells you how long and how
         deeply someone's been part of the server, based on their Discord roles, so you know who
         you're dealing with before you DM.
+      </p>
+      <p>
+        <Link className="btn" to={ABOUT_PATH}>
+          Questions &amp; privacy →
+        </Link>
       </p>
 
       <section className="panel">

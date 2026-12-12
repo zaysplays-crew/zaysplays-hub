@@ -152,3 +152,7 @@ main {
 .site-footer p + p {
   margin-top: var(--sp-2);
 }
+/* A footer link never splits across two lines; the row wraps between links instead. */
+.site-footer a {
+  white-space: nowrap;
+}

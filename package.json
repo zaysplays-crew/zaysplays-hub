@@ -1,7 +1,7 @@
 {
   "name": "sidequests",
   "private": true,
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "SideQuests Board: a members-only place for the Zaysplays Discord community to find work, hire, and help each other.",
   "license": "MIT",
   "type": "module",
