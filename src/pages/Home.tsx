@@ -2,13 +2,13 @@ import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { JoinDiscordButton } from "../components/JoinDiscordButton";
 
-/** The Side-Quest Board is open; the rest of the site is still being built. */
+/** The SideQuests Board is open; the rest of the site is still being built. */
 export function Home(): ReactNode {
 	return (
 		<section className="home">
 			<Link to="/quests" className="home__door">
 				<span className="home__door-badge">Open now!!🎉</span>
-				<h1 className="home__door-title">📜 The Side-Quest Board</h1>
+				<h1 className="home__door-title">📜 The SideQuests Board</h1>
 				<span>
 					Find work, find help, find your co-op partner, vouched for by the
 					server. Go in →
@@ -30,7 +30,7 @@ export function Home(): ReactNode {
 				</p>
 				<h2 id="home-sign-title">More is on the way.</h2>
 				<p>
-					The Side-Quest Board above is live and ready to use. The other
+					The SideQuests Board above is live and ready to use. The other
 					pages on this site are still being built. Check back soon.
 				</p>
 				<div className="home__sign-stripe stripes" aria-hidden="true" />

@@ -5,7 +5,7 @@
 import { Hono } from "hono";
 import { auth, me } from "./auth";
 import { quests } from "./quests";
-import { limit, RULES } from "./ratelimit";
+import { limit, limitReads, RULES } from "./ratelimit";
 import { loadMember, type AppEnv } from "./session";
 
 export type { Env } from "./session";
@@ -35,7 +35,10 @@ app.use("/api/*", async (c, next) => {
   await next();
 });
 
-app.get("/api/health", (c) => c.json({ ok: true, service: "side-quest-board" }));
+// Reads are limited by Cloudflare's built-in limiter (100 a minute per visitor).
+app.use("/api/*", limitReads);
+
+app.get("/api/health", (c) => c.json({ ok: true, service: "sidequests" }));
 
 app.use("/api/*", loadMember);
 

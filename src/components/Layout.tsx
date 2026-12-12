@@ -71,7 +71,7 @@ export function Layout(): ReactNode {
       <header className="site-header container">
         <Link to="/" className="brand" aria-current={onHome ? "page" : undefined}>
           <span className="brand__small">Zaysplays</span>
-          <span className="brand__big">Side-Quest Board</span>
+          <span className="brand__big">SideQuests Board</span>
         </Link>
         <nav aria-label="Main">
           <NavLink to="/quests" end>

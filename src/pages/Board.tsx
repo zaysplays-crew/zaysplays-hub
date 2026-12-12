@@ -79,7 +79,7 @@ function BoardInner(): ReactNode {
     <>
       <section className="board-hero">
         <div>
-          <h1>Side-Quest Board</h1>
+          <h1>SideQuests Board</h1>
           <p>
             Find work, find help, find your co-op partner, vouched for by the server, not an
             algorithm. Tap a card to meet the person behind it.

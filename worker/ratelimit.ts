@@ -1,7 +1,8 @@
 /**
  * Rate limiting: "no more than N of this thing per time window", counted in D1 so it holds
  * across every Cloudflare data centre. Applied to anything that changes data, plus login.
- * Reads are covered by Cloudflare's own DDoS protection (and a WAF rate rule once deployed).
+ * Reads (GET requests) use Cloudflare's built-in rate limiter instead, which is cheaper because
+ * it doesn't touch the database. A WAF rate rule isn't an option on a free workers.dev address.
  */
 import type { MiddlewareHandler } from "hono";
 import { hashToken, type AppEnv } from "./session";
@@ -89,3 +90,27 @@ export function limit(rule: Rule): MiddlewareHandler<AppEnv> {
     await next();
   };
 }
+
+/**
+ * Reads: no more than the limit set in wrangler.jsonc (100 a minute) per visitor, counted by
+ * Cloudflare itself. Generous for people clicking around, tiny for a script hammering the API.
+ * It's approximate by design, and it lets requests through if the limiter isn't there or fails.
+ */
+export const limitReads: MiddlewareHandler<AppEnv> = async (c, next) => {
+  if (!["GET", "HEAD"].includes(c.req.method) || !c.env.READ_LIMITER) return next();
+  let allowed = true;
+  try {
+    const ip = c.req.header("CF-Connecting-IP") ?? "local";
+    allowed = (await c.env.READ_LIMITER.limit({ key: `read:${ip}` })).success;
+  } catch (err) {
+    console.error("read limiter failed:", err instanceof Error ? err.message : "unknown");
+  }
+  if (!allowed) {
+    c.header("Retry-After", "30");
+    return c.json(
+      { error: "You're doing that a bit too fast. Please wait 30 seconds and try again.", retryAfter: 30 },
+      429,
+    );
+  }
+  return next();
+};

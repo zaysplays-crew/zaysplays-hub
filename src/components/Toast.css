@@ -28,6 +28,7 @@
 }
 .toast-pop p {
   flex: 1;
+  overflow-wrap: anywhere;
   padding-block: var(--sp-1);
 }
 .toast-pop button {
@@ -43,6 +44,13 @@
 }
 .toast-pop button:hover {
   color: var(--c-ink);
+}
+/* Welcome message after logging in: Discord blurple instead of taxi yellow. */
+.toast-pop[data-tone="discord"] {
+  border-left-color: var(--c-discord);
+}
+.toast-pop[data-tone="discord"] .toast-pop__timer {
+  background: var(--c-discord);
 }
 /* The line that shrinks as the toast's time runs out. Paused while hovered or focused. */
 .toast-pop__timer {

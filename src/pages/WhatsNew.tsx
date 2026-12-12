@@ -58,7 +58,7 @@ export function WhatsNew(): ReactNode {
     <div className="whats-new">
       <h1>What's New?</h1>
       <p className="whats-new__lede">
-        Everything that's changed on the Side-Quest Board that you'll notice, newest first.
+        Everything that's changed on the SideQuests Board that you'll notice, newest first.
       </p>
 
       <details className="panel whats-new__how">

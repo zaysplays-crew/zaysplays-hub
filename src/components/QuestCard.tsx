@@ -21,6 +21,21 @@ function MessageIcon(): ReactNode {
   );
 }
 
+/** "6 yrs 2 mos" → years on one line, months on the next, so a wrapped box never splits "2 / mos". */
+function Duration({ days }: { days: number }): ReactNode {
+  const parts = formatDuration(days).match(/\d+ [a-z]+/g) ?? [formatDuration(days)];
+  return (
+    <>
+      {parts.map((part, i) => (
+        <span key={part} className="quest__stat-line">
+          {i > 0 && " "}
+          {part}
+        </span>
+      ))}
+    </>
+  );
+}
+
 function daysLeft(expiresAt: string): number {
   return Math.max(0, Math.ceil((new Date(expiresAt).getTime() - Date.now()) / DAY));
 }
@@ -63,7 +78,7 @@ export function QuestCard({
       message: (
         <>
           <p>
-            You're about to open a link that {isMine ? "you" : author.displayName} added. We can't vouch for what's on the other side:
+            You're about to open a link that {isMine ? "you" : author.displayName} added:
           </p>
           <p className="confirm__link">{url}</p>
           <p>Only carry on if it looks right to you. Want to go there?</p>
@@ -161,15 +176,15 @@ export function QuestCard({
           <dl className="quest__stats">
             <div>
               <dt>Level</dt>
-              <dd>{trust.level}</dd>
+              <dd className="quest__stat-big">{trust.level}</dd>
             </div>
             <div>
               <dt>In server</dt>
-              <dd>{formatDuration(trust.daysInServer)}</dd>
+              <dd><Duration days={trust.daysInServer} /></dd>
             </div>
             <div>
               <dt>Account</dt>
-              <dd>{formatDuration(trust.accountAgeDays)}</dd>
+              <dd><Duration days={trust.accountAgeDays} /></dd>
             </div>
           </dl>
           {trust.notableRoles.length > 0 && (

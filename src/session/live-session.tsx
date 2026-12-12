@@ -1,5 +1,5 @@
 /** The real thing: Discord login, with the board stored in the database via /api. */
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Member, NewQuestInput, ProfileInput, Quest } from "../../shared/types";
 import { useToast } from "../components/Toast";
 import { SessionContext, trustFor, type Session } from "./session";
@@ -33,6 +33,7 @@ export function LiveSessionProvider({ children }: { children: ReactNode }): Reac
   const [authors, setAuthors] = useState<Member[]>([]);
   const [questsError, setQuestsError] = useState<string | null>(null);
   const [questsLoaded, setQuestsLoaded] = useState(false);
+  const welcome = useRef<boolean | null>(null);
 
   /** Like `api`, but pops a toast when the server says "slow down" (HTTP 429). */
   const request = useCallback(
@@ -61,9 +62,27 @@ export function LiveSessionProvider({ children }: { children: ReactNode }): Reac
 
   useEffect(() => {
     let cancelled = false;
+    // Right after a Discord login we land on /quests?welcome=1. Say hi once, then tidy the address.
+    // (Read once and remembered in a ref, because React may run this effect twice in development.)
+    if (welcome.current === null) {
+      const url = new URL(window.location.href);
+      welcome.current = url.searchParams.get("welcome") === "1";
+      if (welcome.current) {
+        url.searchParams.delete("welcome");
+        window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+      }
+    }
+    const justLoggedIn = welcome.current;
     void request<{ member: Member | null }>("/api/me").then((r) => {
       if (cancelled) return;
-      if ("data" in r) setMe(r.data.member);
+      if ("data" in r) {
+        setMe(r.data.member);
+        if (justLoggedIn && r.data.member) {
+          const name = r.data.member.displayName;
+          const short = name.length > 24 ? `${name.slice(0, 23)}…` : name;
+          toast(`You're in, ${short}! Welcome to SideQuests 🎉`, { tone: "discord" });
+        }
+      }
       setLoading(false);
     });
     return () => {

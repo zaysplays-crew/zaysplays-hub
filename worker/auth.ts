@@ -88,7 +88,7 @@ auth.get("/callback", limit(RULES.loginCallback), async (c) => {
       )
       .run();
     await startSession(c, m.id);
-    return c.redirect("/quests");
+    return c.redirect("/quests?welcome=1");
   } catch (err) {
     // Log only the kind of failure. Never log codes, tokens or user data.
     console.error("login failed:", err instanceof Error ? err.message : "unknown");

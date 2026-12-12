@@ -1,4 +1,4 @@
--- Side-Quest Board: members, login sessions, quests.
+-- SideQuests Board: members, login sessions, quests.
 -- We store only what the board needs. No Discord access tokens are ever saved.
 
 CREATE TABLE members (

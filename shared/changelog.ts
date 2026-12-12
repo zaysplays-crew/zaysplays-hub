@@ -48,10 +48,14 @@ export const CHANGE_LABELS: Record<ChangeKind, { label: string; emoji: string }>
 /** Newest first. */
 export const RELEASES: Release[] = [
   {
-    version: "0.4.0",
+    version: "0.4.1",
     date: "2026-12-12",
     title: "Safer, friendlier board",
     changes: [
+      {
+        kind: "new",
+        text: "A friendly welcome pop-up with a 🎉 every time you log in with Discord.",
+      },
       {
         kind: "new",
         text: "A “Join the Discord server” button for anyone who isn't in the server yet: on the home page, the login screen, the top bar and the footer.",
@@ -75,6 +79,10 @@ export const RELEASES: Release[] = [
       {
         kind: "new",
         text: "A speed limit on posting, saving and logging in, so nobody can flood the board. If you hit it, a pop-up tells you how long to wait.",
+      },
+      {
+        kind: "improved",
+        text: "We now go by SideQuests Board, with a home of its own on the web.",
       },
       {
         kind: "improved",

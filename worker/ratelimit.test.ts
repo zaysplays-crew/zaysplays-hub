@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
-import { limit, waitText, windowInfo, type Rule } from "./ratelimit";
+import { limit, limitReads, waitText, windowInfo, type Rule } from "./ratelimit";
 import type { AppEnv } from "./session";
 
 describe("windowInfo", () => {
@@ -67,5 +67,38 @@ describe("limit middleware", () => {
     const app = appWith(rule);
     for (let i = 0; i < 3; i++) await call(app, "x");
     expect((await call(app, "y")).status).toBe(200);
+  });
+});
+
+describe("limitReads", () => {
+  const ctx = { waitUntil: () => undefined, passThroughOnException: () => undefined } as never;
+  const app = new Hono<AppEnv>();
+  app.use("*", limitReads);
+  app.get("/", (c) => c.json({ ok: true }));
+  app.post("/", (c) => c.json({ ok: true }));
+
+  it("lets reads through when the limiter says yes, or isn't there", async () => {
+    const yes = { DB: {} as D1Database, READ_LIMITER: { limit: async () => ({ success: true }) } };
+    expect((await app.request("/", {}, yes, ctx)).status).toBe(200);
+    expect((await app.request("/", {}, { DB: {} as D1Database }, ctx)).status).toBe(200);
+  });
+  it("answers 429 with a wait time when the limiter says no", async () => {
+    const no = { DB: {} as D1Database, READ_LIMITER: { limit: async () => ({ success: false }) } };
+    const res = await app.request("/", {}, no, ctx);
+    expect(res.status).toBe(429);
+    expect(res.headers.get("Retry-After")).toBe("30");
+  });
+  it("fails open if the limiter breaks, and ignores writes", async () => {
+    const broken = {
+      DB: {} as D1Database,
+      READ_LIMITER: {
+        limit: async () => {
+          throw new Error("down");
+        },
+      },
+    };
+    expect((await app.request("/", {}, broken, ctx)).status).toBe(200);
+    const no = { DB: {} as D1Database, READ_LIMITER: { limit: async () => ({ success: false }) } };
+    expect((await app.request("/", { method: "POST" }, no, ctx)).status).toBe(200);
   });
 });

@@ -43,7 +43,7 @@ export function Gate({ need, children }: { need: "view" | "post"; children: Reac
           </p>
         )}
         <p>
-          The Side-Quest Board is just for members of the Zaysplays Discord server. Log in with
+          The SideQuests Board is just for members of the Zaysplays Discord server. Log in with
           Discord and we'll check that you're in the server. We never see your messages.
         </p>
         <button type="button" className="btn btn--taxi" onClick={login}>

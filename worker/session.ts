@@ -11,6 +11,11 @@ export interface Env {
   /** Set in .dev.vars locally and as Cloudflare secrets in production. */
   DISCORD_CLIENT_ID?: string;
   DISCORD_CLIENT_SECRET?: string;
+  /**
+   * Cloudflare's built-in rate limiter, used for read traffic (see wrangler.jsonc).
+   * Optional so local development and tests run fine without it.
+   */
+  READ_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
 }
 
 export type AppEnv = {

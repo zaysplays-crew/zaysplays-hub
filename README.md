@@ -1,4 +1,4 @@
-# 📜 Side-Quest Board · Zaysplays
+# 📜 SideQuests Board · Zaysplays
 
 A members-only board where people from the **Zaysplays Discord community** find work, hire, and help each other. Think *quest board*, not LinkedIn: no feeds, no likes, no follower counts.
 

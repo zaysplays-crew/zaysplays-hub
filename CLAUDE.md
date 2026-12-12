@@ -1,4 +1,4 @@
-# CLAUDE.md: Side-Quest Board (public repo)
+# CLAUDE.md: SideQuests Board (public repo)
 
 Rules for AI-assisted work in this repo. Humans: see `README.md`.
 
