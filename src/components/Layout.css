@@ -126,9 +126,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.site-footer__dot {
-  margin-inline: 0.75em;
-}
 .whoami {
   max-width: 100%;
   min-width: 0;
@@ -149,10 +146,25 @@ main {
   color: var(--c-on-wall-muted);
   font-size: var(--fs-sm);
 }
-.site-footer p + p {
-  margin-top: var(--sp-2);
+/* Footer links wrap onto as many lines as the screen needs; each link stays whole. */
+.site-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: var(--sp-2);
+  margin: var(--sp-2) 0 0;
+  padding: 0;
+  list-style: none;
 }
-/* A footer link never splits across two lines; the row wraps between links instead. */
-.site-footer a {
+.site-footer__links li {
+  white-space: nowrap;
+}
+.site-footer__links li:not(:last-child)::after {
+  content: "·";
+  content: "·" / ""; /* decoration only: screen readers skip it */
+  margin-inline: 0.75em;
+}
+/* The name gives way (with "…"), never the button: "Log out" stays on one line. */
+.whoami button {
+  flex: none;
   white-space: nowrap;
 }

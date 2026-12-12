@@ -164,3 +164,18 @@ img {
     var(--c-ink) 14px 28px
   );
 }
+
+/*
+ * Anything members type can contain a very long word with no spaces. Let it break inside these
+ * boxes, so it never stretches a card, a form or the whole page sideways on a phone.
+ */
+.quest,
+.panel,
+.confirm__box,
+.toast-pop {
+  overflow-wrap: anywhere;
+}
+.board-grid > *,
+.compose > * {
+  min-width: 0;
+}

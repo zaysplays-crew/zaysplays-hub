@@ -109,19 +109,25 @@ export function Layout(): ReactNode {
           Built by members of the Zaysplays Discord community. An unofficial fan community
           project, not affiliated with José Covaco.
         </p>
-        <p>
-          <a href={REPO_URL} target="_blank" rel="noopener noreferrer">Open source</a>
-          <span className="site-footer__dot" aria-hidden="true">·</span>
-          <Link to={TRUST_FAQ_PATH}>How trust pills work</Link>
-          <span className="site-footer__dot" aria-hidden="true">·</span>
-          <Link to={ABOUT_PATH}>Q&amp;A &amp; privacy</Link>
-          <span className="site-footer__dot" aria-hidden="true">·</span>
-          <a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">
-            Join the Discord server
-          </a>
-          <span className="site-footer__dot" aria-hidden="true">·</span>
-          <Link to="/whats-new">What's New?</Link> (v{CURRENT_VERSION})
-        </p>
+        <ul className="site-footer__links">
+          <li>
+            <a href={REPO_URL} target="_blank" rel="noopener noreferrer">Open source</a>
+          </li>
+          <li>
+            <Link to={TRUST_FAQ_PATH}>How trust pills work</Link>
+          </li>
+          <li>
+            <Link to={ABOUT_PATH}>Q&amp;A &amp; privacy</Link>
+          </li>
+          <li>
+            <a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">
+              Join the Discord server
+            </a>
+          </li>
+          <li>
+            <Link to="/whats-new">What's New?</Link> (v{CURRENT_VERSION})
+          </li>
+        </ul>
       </footer>
     </>
   );

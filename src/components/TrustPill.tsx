@@ -29,15 +29,18 @@ export function TrustPill({ trust, name }: { trust: TrustResult; name: string })
   const panelRef = useRef<HTMLSpanElement>(null);
   const [shift, setShift] = useState(0);
   useLayoutEffect(() => {
-    if (!open || !panelRef.current) {
+    if (!open || !panelRef.current || !wrapRef.current) {
       setShift(0);
       return;
     }
-    const r = panelRef.current.getBoundingClientRect();
     const margin = 12;
-    const overRight = r.right - (window.innerWidth - margin);
-    const overLeft = margin - r.left;
-    setShift(overRight > 0 ? -overRight : overLeft > 0 ? overLeft : 0);
+    // Not window.innerWidth: phones widen that to fit an overflowing popover before we measure it.
+    const screenWidth = document.documentElement.clientWidth;
+    // The popover starts at the pill's left edge. offsetWidth ignores the pop-in scaling.
+    const left = wrapRef.current.getBoundingClientRect().left;
+    const width = panelRef.current.offsetWidth;
+    const overRight = left + width - (screenWidth - margin);
+    setShift(overRight > 0 ? -Math.min(overRight, left - margin) : 0);
   }, [open]);
 
   useEffect(() => {
