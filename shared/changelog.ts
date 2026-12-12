@@ -48,10 +48,14 @@ export const CHANGE_LABELS: Record<ChangeKind, { label: string; emoji: string }>
 /** Newest first. */
 export const RELEASES: Release[] = [
   {
-    version: "0.4.1",
+    version: "0.4.2",
     date: "2026-12-12",
     title: "Safer, friendlier board",
     changes: [
+      {
+        kind: "new",
+        text: "Long quests now have a “Read more” button that smoothly opens the card to show everything.",
+      },
       {
         kind: "new",
         text: "A friendly welcome pop-up with a 🎉 every time you log in with Discord.",

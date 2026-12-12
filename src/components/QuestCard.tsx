@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { Member, Quest } from "../../shared/types";
 import { QUEST_KINDS } from "../../shared/types";
 import { formatDuration, type TrustResult } from "../../shared/trust";
@@ -62,6 +62,12 @@ export function QuestCard({
   const toast = useToast();
   const confirm = useConfirm();
   const [flipped, setFlipped] = useState(false);
+  const detailsRef = useRef<HTMLParagraphElement>(null);
+  const detailsId = useId();
+  const [expanded, setExpanded] = useState(false);
+  /** Is the text taller than the 4 lines we show? Then offer "Read more". */
+  const [truncated, setTruncated] = useState(false);
+  const [fullHeight, setFullHeight] = useState(0);
   const toBackBtn = useRef<HTMLButtonElement>(null);
   const toFrontBtn = useRef<HTMLButtonElement>(null);
   const kind = QUEST_KINDS[quest.kind];
@@ -90,6 +96,21 @@ export function QuestCard({
     if (ok) window.open(url, "_blank", "noopener,noreferrer");
   };
 
+  // Measure the text, and again whenever the card's width changes (rotating a phone, resizing).
+  useLayoutEffect(() => {
+    const el = detailsRef.current;
+    if (!el) return;
+    const measure = (): void => {
+      const lineHeight = parseFloat(getComputedStyle(el).lineHeight) || 24;
+      setFullHeight(el.scrollHeight);
+      setTruncated(el.scrollHeight > lineHeight * 4 + 2);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [quest.details]);
+
   const flip = (toBack: boolean): void => {
     setFlipped(toBack);
     // Move focus to the button on the newly visible side.
@@ -110,7 +131,29 @@ export function QuestCard({
             </span>
           </div>
           <h3 className="quest__title">{quest.title}</h3>
-          <p className="quest__details">{quest.details}</p>
+          <p
+            ref={detailsRef}
+            id={detailsId}
+            className="quest__details"
+            data-open={expanded}
+            data-truncated={truncated}
+            style={expanded && fullHeight ? { maxHeight: fullHeight } : undefined}
+          >
+            {quest.details}
+          </p>
+          {truncated && (
+            <button
+              type="button"
+              className="quest__more"
+              aria-expanded={expanded}
+              aria-controls={detailsId}
+              onClick={() => setExpanded((open) => !open)}
+            >
+              {expanded ? "Show less" : "Read more"} <svg className="quest__more-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+          )}
           <ul className="quest__meta" aria-label="Details">
             <li>{quest.engagement}</li>
             <li>{quest.workMode}</li>
