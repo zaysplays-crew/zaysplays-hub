@@ -16,7 +16,7 @@ A members-only "quest board" for the Zaysplays Discord community: job seekers an
 - Still confirm before anything outward-facing: pushing, deploying, creating accounts or resources, posting.
 
 ## Hard rules
-- **No real member data** in code, tests, fixtures or screenshots. The demo data in `src/demo/` is fake on purpose.
+- **No real member data** in code, tests, fixtures or screenshots. The demo data in `src/demo/` is fake on purpose. One exception: the link-preview image `public/og-image.png` features a single member who gave permission (confirmed by Aakash, 2026-12-12). Anyone else needs their permission first.
 - **API safety:** every API route re-checks login and the gate on the server (never trust the browser). Changes need a matching `Origin` header. Validate all input with `shared/validate.ts`.
 - **Changelog:** any change a member would notice (new feature, fix, look and feel) gets an entry at the top of `RELEASES` in `shared/changelog.ts`, plus `npm version <x.y.z> --no-git-tag-version`. Skip purely technical changes. **Add the entry only at release time, in the same commit that gets pushed.** Never leave an entry in the working tree for unpushed work, so What's New never gets ahead of the remote. Version rules are at the top of that file; a test keeps the list and `package.json` in sync.
 - **Don't invent facts** about the server, its roles or its people. Role meanings come from Aakash (`shared/discord-config.ts`). If something's unknown, ask.
