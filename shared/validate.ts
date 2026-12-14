@@ -3,6 +3,7 @@
  * server (to enforce them). Never trust the browser: the server always re-checks.
  */
 import { scanFields } from "./moderation";
+import { formatRupees, isPrice } from "./price";
 import {
   ENGAGEMENTS,
   LIMITS,
@@ -25,13 +26,53 @@ function clean(value: unknown): string {
     : "";
 }
 
+const tidyTag = (t: string): string =>
+  clean(t).toLowerCase().replace(/^#+/, "").replace(/\s+/g, " ").trim();
+
+/**
+ * Commas separate tags, but people also type "#one #two" or just spaces. A "#" only splits
+ * after a space, so "c#" survives. A piece too long to be one tag is split into its words
+ * rather than thrown away.
+ */
+function splitTags(raw: string): string[] {
+  return raw.split(/[,;\n]|\s+(?=#)/).flatMap((part) => {
+    const tag = tidyTag(part);
+    return tag.length > LIMITS.tagLength ? tag.split(" ") : [tag];
+  });
+}
+
+/** What becomes of the tags someone typed: the ones we keep, and the ones we can't. */
+export function readTags(raw: string | string[]): {
+  tags: string[];
+  overLimit: string[];
+  tooLong: string[];
+} {
+  const all = [...new Set((Array.isArray(raw) ? raw.map(tidyTag) : splitTags(raw)).filter(Boolean))];
+  const fits = all.filter((t) => t.length <= LIMITS.tagLength);
+  return {
+    tags: fits.slice(0, LIMITS.tags),
+    overLimit: fits.slice(LIMITS.tags),
+    tooLong: all.filter((t) => t.length > LIMITS.tagLength),
+  };
+}
+
 /** "#React, react ,Design" → ["react", "design"] (lowercase, no #, unique, max 5). */
 export function parseTags(raw: string | string[]): string[] {
-  const parts = Array.isArray(raw) ? raw : raw.split(",");
-  const tags = parts
-    .map((t) => clean(t).toLowerCase().replace(/^#+/, "").replace(/\s+/g, " "))
-    .filter((t) => t.length > 0 && t.length <= LIMITS.tagLength);
-  return [...new Set(tags)].slice(0, LIMITS.tags);
+  return readTags(raw).tags;
+}
+
+/** A short heads-up for the form, so no tag ever goes missing without a word. */
+export function tagNote(raw: string): string | null {
+  const { tags, overLimit, tooLong } = readTags(raw);
+  const short = (t: string): string => (t.length > 30 ? `${t.slice(0, 29)}…` : t);
+  const notes: string[] = [];
+  if (overLimit.length)
+    notes.push(`Only the first ${LIMITS.tags} tags are kept. Left out: ${overLimit.map(short).join(", ")}.`);
+  if (tooLong.length)
+    notes.push(`Too long for a tag (${LIMITS.tagLength} characters max): ${tooLong.map(short).join(", ")}.`);
+  if (tags.some((t) => t.split(" ").length > 2))
+    notes.push("Use commas to separate tags, or several words become one tag.");
+  return notes.length ? notes.join(" ") : null;
 }
 
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -67,6 +108,10 @@ export function validateNewQuest(input: unknown): Result<NewQuestInput> {
     return { ok: false, error: "Tags must be a list of words." };
   const tags = parseTags((rawTags as string[] | undefined) ?? []);
 
+  const price = input["price"];
+  if (price !== undefined && !isPrice(price))
+    return { ok: false, error: `Enter the amount in whole rupees, up to ${formatRupees(LIMITS.priceMax)}.` };
+
   const location = clean(input["location"]).replace(/\s+/g, " ");
   if (location.length > LIMITS.location)
     return { ok: false, error: `City can be at most ${LIMITS.location} characters.` };
@@ -89,6 +134,7 @@ export function validateNewQuest(input: unknown): Result<NewQuestInput> {
       engagement: engagement as NewQuestInput["engagement"],
       workMode: workMode as NewQuestInput["workMode"],
       ...(location ? { location } : {}),
+      ...(price ? { price: { amount: price.amount, unit: price.unit } } : {}),
     },
   };
 }
@@ -131,4 +177,15 @@ export function validateProfile(input: unknown): Result<ProfileInput> {
   if (portfolioUrl === null)
     return { ok: false, error: "That portfolio link doesn't look right. Use a normal web address." };
   return { ok: true, value: { bio, portfolioUrl } };
+}
+
+/** Which notifications to mark as read. */
+export function validateReadIds(input: unknown): Result<string[]> {
+  const ids: unknown = typeof input === "object" && input !== null ? (input as { ids?: unknown }).ids : null;
+  const fine =
+    Array.isArray(ids) &&
+    ids.length > 0 &&
+    ids.length <= 50 &&
+    ids.every((id): id is string => typeof id === "string" && /^[\w-]{1,64}$/.test(id));
+  return fine ? { ok: true, value: ids as string[] } : { ok: false, error: "That doesn't look right." };
 }

@@ -46,3 +46,10 @@ export function cityOptions(quests: Quest[]): { value: string; label: string }[]
     .map(([key, label]) => ({ value: `city:${key}`, label }))
     .sort((a, b) => a.label.localeCompare(b.label));
 }
+
+/** Newest first. On "All quests", pinned cards lead (the most recently pinned on top). */
+export function boardOrder(pinsFirst: boolean): (a: Quest, b: Quest) => number {
+  return (a, b) =>
+    (pinsFirst ? (b.pinnedAt ?? "").localeCompare(a.pinnedAt ?? "") : 0) ||
+    b.createdAt.localeCompare(a.createdAt);
+}

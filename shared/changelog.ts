@@ -48,6 +48,65 @@ export const CHANGE_LABELS: Record<ChangeKind, { label: string; emoji: string }>
 /** Newest first. */
 export const RELEASES: Release[] = [
   {
+    version: "0.5.0",
+    date: "2026-12-14",
+    title: "Badges, notifications and price tags",
+    changes: [
+      {
+        kind: "new",
+        text: "Badges on the back of your card. The first two: Bug Bounty Hunter for finding a real bug, and Ice Breaker for posting your first quest.",
+      },
+      {
+        kind: "new",
+        text: "A bell at the top keeps your notifications, and a new badge gets its own congratulations pop-up, confetti included.",
+      },
+      {
+        kind: "new",
+        text: "A Badge Shelf on “My card” shows what you've earned and what's still to collect.",
+      },
+      {
+        kind: "new",
+        text: "“My card” now has a live preview of the back of your card, so you see it as others will.",
+      },
+      {
+        kind: "new",
+        text: "“Sync with Discord” on “My card” picks up new roles and levels without logging out.",
+      },
+      {
+        kind: "new",
+        text: "Add your rate or budget in ₹ to a quest. It shows as a price tag on the card.",
+      },
+      {
+        kind: "new",
+        text: "A “My quests” button shows just your own cards.",
+      },
+      {
+        kind: "new",
+        text: "Crew can pin quests to the top of “All quests”.",
+      },
+      {
+        kind: "improved",
+        text: "Taking a quest down is now a bin button on the card.",
+      },
+      {
+        kind: "improved",
+        text: "New pop-ups when you post a quest, take one down or save your card.",
+      },
+      {
+        kind: "improved",
+        text: "A pulsing dot on “What's New?” tells you when there's something you haven't seen.",
+      },
+      {
+        kind: "fixed",
+        text: "Tags typed without commas were silently dropped. They're kept now.",
+      },
+      {
+        kind: "fixed",
+        text: "No more sideways scrolling on phones.",
+      },
+    ],
+  },
+  {
     version: "0.4.3",
     date: "2026-12-12",
     title: "Safer, friendlier board",

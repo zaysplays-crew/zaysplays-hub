@@ -52,6 +52,80 @@
 .toast-pop[data-tone="discord"] .toast-pop__timer {
   background: var(--c-discord);
 }
+/* Pinning and unpinning: pink, tinted all over so it stands apart from the other toasts. */
+.toast-pop[data-tone="pin"] {
+  background: var(--c-pin-bg);
+  border-left-color: var(--c-pin);
+}
+.toast-pop[data-tone="pin"] .toast-pop__timer {
+  background: var(--c-pin);
+}
+.toast-pop small {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--c-ink-muted);
+}
+.toast-pop[data-tone="posted"] {
+  background: var(--tier-trusted-bg);
+  border-left-color: var(--tier-trusted-fg);
+}
+.toast-pop[data-tone="posted"] .toast-pop__timer {
+  background: var(--tier-trusted-fg);
+}
+.toast-pop[data-tone="posted"] small {
+  color: var(--tier-trusted-fg);
+}
+/* A quest taken down: the same red as the bin. */
+.toast-pop[data-tone="removed"] {
+  border-left-color: var(--c-red);
+}
+.toast-pop[data-tone="removed"] .toast-pop__timer {
+  background: var(--c-red);
+}
+/* Saving My card gets the fancy one: kaali-peeli, hazard stripe on top, a card that flips. */
+.toast-pop[data-tone="saved"] {
+  align-items: center;
+  padding-top: var(--sp-5);
+  background: var(--c-ink);
+  color: var(--c-paper);
+  border: 2px solid var(--c-taxi);
+  font-weight: 700;
+  animation: toast-saved var(--dur-flip) var(--ease-spring);
+}
+.toast-pop[data-tone="saved"]::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 8px;
+  background: repeating-linear-gradient(-45deg, var(--c-taxi) 0 10px, var(--c-ink) 10px 20px);
+}
+.toast-pop[data-tone="saved"] small {
+  font-weight: 400;
+  color: var(--c-on-wall-muted);
+}
+.toast-pop[data-tone="saved"] button {
+  align-self: flex-start;
+  margin-top: calc(var(--sp-4) * -1);
+  color: var(--c-on-wall-muted);
+}
+.toast-pop[data-tone="saved"] button:hover {
+  color: var(--c-paper);
+}
+.toast-pop__flip {
+  flex: none;
+  animation: toast-flip calc(var(--dur-flip) * 2) var(--ease-out);
+}
+@keyframes toast-flip {
+  from {
+    transform: rotateY(-360deg) scale(0.4);
+  }
+}
+@keyframes toast-saved {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.85) rotate(3deg);
+  }
+}
 /* The line that shrinks as the toast's time runs out. Paused while hovered or focused. */
 .toast-pop__timer {
   position: absolute;

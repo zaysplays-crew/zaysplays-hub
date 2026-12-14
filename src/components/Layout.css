@@ -52,6 +52,7 @@
 
 /* Header */
 .site-header {
+  position: relative; /* the bell sits in the corner on phones */
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -98,6 +99,7 @@
   gap: var(--sp-1) var(--sp-2);
 }
 .site-header nav a {
+  position: relative;
   display: inline-flex;
   align-items: center;
   min-height: var(--tap);
@@ -117,6 +119,31 @@
   background: var(--c-taxi);
   color: var(--c-taxi-ink);
 }
+/* "There's something new" dot, pulsing like the live-preview one until What's New is opened. */
+.nav-dot {
+  position: absolute;
+  top: var(--sp-2);
+  right: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c-dot);
+  box-shadow: 0 0 0 4px var(--c-dot-halo);
+  animation: nav-dot-pulse var(--dur-pulse) var(--ease-out) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-dot {
+    animation: none;
+  }
+}
+@keyframes nav-dot-pulse {
+  from {
+    box-shadow: 0 0 0 0 var(--c-dot);
+  }
+  to {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
 /* Long display names get "…" instead of stretching the top bar. */
 .whoami__name {
   flex: 0 1 auto;
@@ -134,6 +161,12 @@
   align-items: center;
   gap: var(--sp-3);
   font-size: var(--fs-sm);
+}
+
+/* Logged in: take whatever's left of the menu's row, and shorten the name before wrapping. */
+.whoami--me {
+  flex: 1 1 17.5rem;
+  justify-content: flex-end;
 }
 
 main {

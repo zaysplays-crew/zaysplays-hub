@@ -23,6 +23,13 @@
   --c-sea: #0b6b63; /* looking accent, 6:1 on paper */
   --c-discord: #5865f2; /* Discord's blurple; white text on it is 4.6:1 */
   --c-tape: rgb(255 236 160 / 0.75);
+  --c-pin: #b8246f; /* pin toasts */
+  --c-pin-bg: #ffe0ef;
+  --c-ice-top: #eef7ff; /* the ice cube badge: three faces of one block */
+  --c-ice-left: #cfe6ff;
+  --c-ice-right: #8fbce8;
+  --c-dot: #ff4d67; /* "new" dot on the top bar */
+  --c-dot-halo: rgb(255 77 103 / 0.3);
 
   /* Trust tiers: bg + text pairs, all ≥ 7:1 */
   --tier-crew-bg: #ffe27a;
@@ -62,6 +69,7 @@
   --r-pill: 999px;
   --border: 2px solid var(--c-ink);
   --shadow-pop: 4px 4px 0 var(--c-ink);
+  --shadow-discord: 4px 4px 0 var(--c-discord);
   --shadow-pop-lg: 7px 7px 0 var(--c-ink);
   --shadow-card: 0 2px 0 rgb(0 0 0 / 0.25), 0 14px 28px -10px rgb(0 0 0 / 0.55);
 
@@ -69,6 +77,7 @@
   --dur-fast: 150ms;
   --dur-base: 250ms;
   --dur-flip: 450ms;
+  --dur-pulse: 1.5s;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
@@ -86,5 +95,6 @@
     --dur-fast: 0ms;
     --dur-base: 0ms;
     --dur-flip: 0ms;
+    --dur-pulse: 0ms;
   }
 }

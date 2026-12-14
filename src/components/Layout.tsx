@@ -6,6 +6,8 @@ import { DISCORD_INVITE_URL } from "../../shared/discord-config";
 import { Avatar } from "./Avatar";
 import { useConfirm } from "./ConfirmDialog";
 import { JoinDiscordButton } from "./JoinDiscordButton";
+import { Notifications } from "./Notifications";
+import { useUnseenRelease } from "./useUnseenRelease";
 import { TRUST_FAQ_PATH } from "./TrustPill";
 import { ABOUT_PATH } from "../pages/AboutPrivacy";
 import { REPO_URL } from "../../shared/links";
@@ -63,6 +65,7 @@ export function Layout(): ReactNode {
   };
   const { pathname } = useLocation();
   const onHome = pathname === "/";
+  const unseenRelease = useUnseenRelease(pathname);
   return (
     <>
       <a className="skip-link" href="#main">
@@ -82,7 +85,15 @@ export function Layout(): ReactNode {
           <NavLink to="/quests/new">Post a quest</NavLink>
           {me && <NavLink to="/profile">My card</NavLink>}
           <NavLink to={TRUST_FAQ_PATH}>How trust works</NavLink>
-          <NavLink to="/whats-new">What's New?</NavLink>
+          <NavLink to="/whats-new">
+            What's New?
+            {unseenRelease && (
+              <>
+                <span className="nav-dot" aria-hidden="true" />
+                <span className="visually-hidden"> (new updates)</span>
+              </>
+            )}
+          </NavLink>
         </nav>
         {!me && !loading && (
           <div className="whoami">
@@ -90,7 +101,8 @@ export function Layout(): ReactNode {
           </div>
         )}
         {me && (
-          <div className="whoami">
+          <div className="whoami whoami--me">
+            <Notifications />
             <Avatar member={me} size={36} />
             <span className="whoami__name" title={me.displayName}>
               Hi, <strong>{me.displayName}</strong>

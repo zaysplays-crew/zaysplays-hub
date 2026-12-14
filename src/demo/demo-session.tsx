@@ -3,7 +3,7 @@
  * pills behave. Nothing is saved; refresh and it resets. No Discord or database needed.
  */
 import { useCallback, useMemo, useState, type ReactNode } from "react";
-import type { Member, NewQuestInput, Quest } from "../../shared/types";
+import type { Member, NewQuestInput, Notice, Quest } from "../../shared/types";
 import { QUEST_LIFETIME_DAYS } from "../../shared/types";
 import { SessionContext, trustFor, type Session } from "../session/session";
 import { DEMO_MEMBERS, DEMO_QUESTS } from "./mock-data";
@@ -21,6 +21,21 @@ export function DemoSessionProvider({ children }: { children: ReactNode }): Reac
   const memberById = useCallback((id: string) => DEMO_MEMBERS.find((m) => m.id === id), []);
 
   const me = meId ? (memberById(meId) ?? null) : null;
+
+  // Each demo member's notifications: their existing badges, already read, plus any earned now.
+  const [earned, setEarned] = useState<Record<string, Notice[]>>({});
+  const [read, setRead] = useState<string[]>([]);
+  const notices: Notice[] = me
+    ? [
+        ...(earned[me.id] ?? []),
+        ...(me.badges ?? []).map((badge) => ({
+          id: `${me.id}-${badge}`,
+          badge,
+          createdAt: me.joinedServerAt,
+          readAt: me.joinedServerAt,
+        })),
+      ].map((n) => (read.includes(n.id) ? { ...n, readAt: n.readAt ?? n.createdAt } : n))
+    : [];
   const value: Session = {
     mode: "demo",
     loading: false,
@@ -33,6 +48,9 @@ export function DemoSessionProvider({ children }: { children: ReactNode }): Reac
     trustOf,
     login: () => setMeId("demo-lofi"),
     logout: async () => setMeId(null),
+    syncWithDiscord: () => {},
+    notices,
+    markRead: async (ids) => setRead((prev) => [...prev, ...ids]),
     addQuest: async (input: NewQuestInput) => {
       if (!me) return "Log in first.";
       const now = Date.now();
@@ -46,10 +64,22 @@ export function DemoSessionProvider({ children }: { children: ReactNode }): Reac
         },
         ...prev,
       ]);
+      // Like the real site: a first post earns a badge (the demo keeps it in the notifications only).
+      if (!notices.some((n) => n.badge === "first-post")) {
+        setEarned((all) => ({
+          ...all,
+          [me.id]: [{ id: `local-badge-${me.id}`, badge: "first-post", createdAt: new Date(now).toISOString() }],
+        }));
+      }
       return null;
     },
     removeQuest: async (id) => {
       setQuests((prev) => prev.filter((q) => q.id !== id));
+      return null;
+    },
+    setPinned: async (id, pinned) => {
+      const pinnedAt = pinned ? new Date().toISOString() : undefined;
+      setQuests((prev) => prev.map((q) => (q.id === id ? { ...q, pinnedAt } : q)));
       return null;
     },
     saveProfile: async () => "Profiles can't be saved in the demo.",

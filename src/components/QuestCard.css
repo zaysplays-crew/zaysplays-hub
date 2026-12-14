@@ -162,12 +162,19 @@
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  flex-wrap: wrap;
   padding-top: var(--sp-3);
   border-top: 1.5px dashed var(--c-line);
 }
+.quest__by .pill-wrap {
+  flex: none;
+  margin-left: auto;
+}
+.quest__by > :first-child {
+  flex: none;
+}
 .quest__by-text {
   display: grid;
+  flex: 0 1 auto;
   min-width: 0;
   max-width: 11rem;
   line-height: 1.2;
@@ -207,8 +214,55 @@
 
 .quest__person {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-3);
+}
+.quest__person-text {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+/* Badges sit beside the name, or drop underneath it when there isn't room. */
+.quest__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.quest__badges button {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-spring);
+}
+.quest__badges button:hover {
+  transform: scale(1.1) rotate(-6deg);
+}
+
+/* A card that doesn't flip: the "back side" preview on My card. */
+.quest.quest--still {
+  rotate: 0deg;
+  translate: 0 0;
+}
+.quest--still .quest__face--back {
+  transform: none;
+}
+/* Arriving from a new badge: turn the preview over once, so it lands on the back. */
+.quest--still[data-reveal="true"] {
+  animation: quest-reveal var(--dur-flip) var(--ease-out);
+}
+@keyframes quest-reveal {
+  from {
+    transform: perspective(1400px) rotateY(-180deg);
+  }
 }
 .quest__person-name {
   font-size: var(--fs-lg);
@@ -264,30 +318,31 @@
   gap: var(--sp-2);
 }
 
-.quest__remove {
-  align-self: center;
-  min-height: var(--tap);
-  padding: 0 var(--sp-3);
-  background: none;
-  border: 0;
-  color: inherit;
-  font: inherit;
-  font-size: var(--fs-sm);
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-/* Bottom row of the front: "Who's this?" on the left, a message shortcut on the right. */
+/* Bottom row of both faces: the flip control on the left, round shortcuts on the right. */
 .quest__foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--sp-3);
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.quest__tools {
+  display: flex;
+  gap: var(--sp-2);
+  margin-left: auto;
+}
+/* Narrowest phones: tighten up so staff's three shortcuts stay on the flip button's row. */
+@media (max-width: 359px) {
+  .quest__foot,
+  .quest__tools {
+    gap: var(--sp-1);
+  }
 }
 .quest__foot .quest__flip {
   margin-block: 0;
 }
-.quest__dm {
+.quest__dm,
+.quest__tool {
   display: inline-grid;
   place-items: center;
   flex: none;
@@ -302,15 +357,85 @@
     transform var(--dur-fast) var(--ease-out),
     box-shadow var(--dur-fast) var(--ease-out);
 }
-a.quest__dm:hover {
+.quest__tool {
+  padding: 0;
+  background: var(--c-paper);
+  color: var(--c-ink);
+  cursor: pointer;
+}
+.quest__tool[aria-pressed="true"] {
+  background: var(--c-ink);
+  color: var(--c-taxi);
+}
+.quest__tool--remove:hover {
+  color: var(--c-red);
+}
+a.quest__dm:hover,
+.quest__tool:hover {
   transform: translate(-1px, -1px);
   box-shadow: 3px 3px 0 var(--c-ink);
 }
-a.quest__dm:active {
+a.quest__dm:active,
+.quest__tool:active {
   transform: translate(2px, 2px);
   box-shadow: 0 0 0 var(--c-ink);
 }
 span.quest__dm {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+.quest__pinned {
+  align-self: flex-start;
+  margin-bottom: calc(var(--sp-2) * -1);
+  padding: 0.1em 0.6em;
+  border: 1.5px solid var(--c-ink);
+  border-radius: var(--r-pill);
+  background: var(--c-taxi);
+  color: var(--c-taxi-ink);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+}
+/* Pushed to the bottom: price tags line up across cards, just above the dashed line. */
+.quest__price + .quest__by {
+  margin-top: 0;
+}
+.quest__price {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-2);
+  font-size: var(--fs-sm);
+}
+.quest__price-label {
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--c-ink-muted);
+}
+/* A little price tag: kaali-peeli, pointed end and punched hole on the left. */
+.quest__price-tag {
+  position: relative;
+  padding: 0.3em 0.75em 0.3em 1.55em;
+  background: var(--c-ink);
+  color: var(--c-paper);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  clip-path: polygon(0.8em 0, 100% 0, 100% 100%, 0.8em 100%, 0 50%);
+}
+.quest__price-tag::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0.65em;
+  width: 0.4em;
+  height: 0.4em;
+  translate: 0 -50%;
+  border-radius: 50%;
+  background: var(--c-paper);
+}
+.quest__price-tag strong {
+  color: var(--c-taxi);
+  font: 800 var(--fs-md) / 1.2 var(--font-display);
 }

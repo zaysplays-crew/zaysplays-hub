@@ -1,8 +1,13 @@
 /** The real thing: Discord login, with the board stored in the database via /api. */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import type { Member, NewQuestInput, ProfileInput, Quest } from "../../shared/types";
+import type { Member, NewQuestInput, Notice, ProfileInput, Quest } from "../../shared/types";
 import { useToast } from "../components/Toast";
 import { SessionContext, trustFor, type Session } from "./session";
+
+const SYNC_PROBLEMS: Record<string, string> = {
+  "not-in-server": "Discord says you're not in the server, so nothing was synced.",
+  denied: "Sync cancelled. Nothing changed.",
+};
 
 /** Calls our own API. Returns data, or a friendly error message. */
 async function api<T>(
@@ -33,7 +38,8 @@ export function LiveSessionProvider({ children }: { children: ReactNode }): Reac
   const [authors, setAuthors] = useState<Member[]>([]);
   const [questsError, setQuestsError] = useState<string | null>(null);
   const [questsLoaded, setQuestsLoaded] = useState(false);
-  const welcome = useRef<boolean | null>(null);
+  const [notices, setNotices] = useState<Notice[]>([]);
+  const arrival = useRef<{ welcome: boolean; synced: string | null } | null>(null);
 
   /** Like `api`, but pops a toast when the server says "slow down" (HTTP 429). */
   const request = useCallback(
@@ -60,19 +66,29 @@ export function LiveSessionProvider({ children }: { children: ReactNode }): Reac
     setAuthors(r.data.members);
   }, [request]);
 
+  const loadNotices = useCallback(async (): Promise<void> => {
+    const r = await request<{ notifications: Notice[] }>("/api/me/notifications");
+    if ("data" in r) setNotices(r.data.notifications);
+  }, [request]);
+
   useEffect(() => {
     let cancelled = false;
-    // Right after a Discord login we land on /quests?welcome=1. Say hi once, then tidy the address.
+    // Right after Discord we land on /quests?welcome=1 (login) or /profile?synced=… (sync).
+    // Say so once, then tidy the address.
     // (Read once and remembered in a ref, because React may run this effect twice in development.)
-    if (welcome.current === null) {
+    if (arrival.current === null) {
       const url = new URL(window.location.href);
-      welcome.current = url.searchParams.get("welcome") === "1";
-      if (welcome.current) {
+      arrival.current = {
+        welcome: url.searchParams.get("welcome") === "1",
+        synced: url.searchParams.get("synced"),
+      };
+      if (arrival.current.welcome || arrival.current.synced) {
         url.searchParams.delete("welcome");
+        url.searchParams.delete("synced");
         window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
       }
     }
-    const justLoggedIn = welcome.current;
+    const { welcome: justLoggedIn, synced } = arrival.current;
     void request<{ member: Member | null }>("/api/me").then((r) => {
       if (cancelled) return;
       if ("data" in r) {
@@ -81,6 +97,11 @@ export function LiveSessionProvider({ children }: { children: ReactNode }): Reac
           const name = r.data.member.displayName;
           const short = name.length > 24 ? `${name.slice(0, 23)}…` : name;
           toast(`You're in, ${short}! Welcome to SideQuests 🎉`, { tone: "discord" });
+        }
+        if (synced === "ok" && r.data.member) {
+          toast("Synced with Discord. Your name, roles and level are up to date.", { tone: "discord" });
+        } else if (synced) {
+          toast(SYNC_PROBLEMS[synced] ?? "Couldn't sync with Discord. Try again in a moment.");
         }
       }
       setLoading(false);
@@ -91,8 +112,10 @@ export function LiveSessionProvider({ children }: { children: ReactNode }): Reac
   }, []);
 
   useEffect(() => {
-    if (canView) void loadQuests();
-  }, [canView, loadQuests]);
+    if (!canView) return;
+    void loadQuests();
+    void loadNotices();
+  }, [canView, loadQuests, loadNotices]);
 
   const memberMap = useMemo(() => {
     const map = new Map(authors.map((m) => [m.id, m]));
@@ -111,21 +134,42 @@ export function LiveSessionProvider({ children }: { children: ReactNode }): Reac
     memberById: (id) => memberMap.get(id),
     trustOf: trustFor,
     login: () => window.location.assign("/api/auth/login"),
+    syncWithDiscord: () => window.location.assign("/api/auth/login?next=profile"),
+    notices,
+    markRead: async (ids) => {
+      const now = new Date().toISOString();
+      // Show it as read straight away; if saving fails it simply turns up again next visit.
+      setNotices((all) => all.map((n) => (ids.includes(n.id) ? { ...n, readAt: n.readAt ?? now } : n)));
+      await request("/api/me/notifications/read", { method: "POST", body: { ids } });
+    },
     logout: async () => {
       await request("/api/auth/logout", { method: "POST" });
       setMe(null);
       setQuests([]);
       setAuthors([]);
       setQuestsLoaded(false);
+      setNotices([]);
     },
     addQuest: async (input: NewQuestInput) => {
       const r = await request<{ quest: Quest }>("/api/quests", { method: "POST", body: input });
       if ("error" in r) return r.error;
-      await loadQuests();
+      // A first post earns a badge, so refresh me and the notifications along with the board.
+      const [, mine] = await Promise.all([
+        loadQuests(),
+        request<{ member: Member | null }>("/api/me"),
+        loadNotices(),
+      ]);
+      if ("data" in mine) setMe(mine.data.member);
       return null;
     },
     removeQuest: async (id) => {
       const r = await request(`/api/quests/${encodeURIComponent(id)}`, { method: "DELETE" });
+      if ("error" in r) return r.error;
+      await loadQuests();
+      return null;
+    },
+    setPinned: async (id, pinned) => {
+      const r = await request(`/api/quests/${encodeURIComponent(id)}/pin`, { method: "PUT", body: { pinned } });
       if ("error" in r) return r.error;
       await loadQuests();
       return null;
@@ -143,6 +187,7 @@ export function LiveSessionProvider({ children }: { children: ReactNode }): Reac
       setMe(null);
       setQuests([]);
       setAuthors([]);
+      setNotices([]);
       return null;
     },
     demo: null,

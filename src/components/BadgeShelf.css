@@ -1,0 +1,73 @@
+.shelf.panel h2 {
+  font-size: var(--fs-lg);
+}
+.shelf__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--tap), 1fr));
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.shelf__grid li {
+  display: grid;
+  place-items: center;
+}
+.shelf__slot {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: none;
+}
+button.shelf__slot {
+  cursor: pointer;
+}
+button.shelf__slot svg {
+  transition: transform var(--dur-fast) var(--ease-spring);
+}
+button.shelf__slot:hover svg {
+  transform: scale(1.1) rotate(-6deg);
+}
+.shelf__slot[aria-pressed="true"] {
+  border-color: var(--c-ink);
+  background: var(--c-taxi);
+}
+.shelf__slot[data-kind="locked"] svg {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+/* The empty places are a bit smaller than the real badges. */
+span.shelf__slot[data-kind="soon"],
+span.shelf__slot[data-kind="hidden"] {
+  width: 40px;
+  height: 40px;
+}
+span.shelf__slot[data-kind="soon"] {
+  border: 2px dashed var(--c-line);
+  background: var(--c-paper-2);
+}
+span.shelf__slot[data-kind="hidden"] {
+  border-color: var(--c-ink);
+  background: var(--c-ink);
+  color: var(--c-taxi);
+  font: 800 var(--fs-md) / 1 var(--font-display);
+}
+.shelf__detail {
+  display: grid;
+  gap: var(--sp-1);
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-3);
+  border-top: 1.5px dashed var(--c-line);
+}
+.shelf__detail small,
+.shelf__legend {
+  color: var(--c-ink-muted);
+  font-size: var(--fs-sm);
+}
+.panel p.shelf__legend {
+  margin-top: var(--sp-3);
+}

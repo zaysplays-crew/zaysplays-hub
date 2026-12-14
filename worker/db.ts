@@ -1,7 +1,9 @@
 /** Database rows ↔ the shapes the front end uses. */
+import { isBadgeKey } from "../shared/badges";
 import { TRUST_ROLES, type TrustRoleKey } from "../shared/discord-config";
+import { isPrice } from "../shared/price";
 import { computeTrust, type TrustResult } from "../shared/trust";
-import type { Engagement, Member, Quest, QuestKind, WorkMode } from "../shared/types";
+import type { Engagement, Member, Notice, Quest, QuestKind, WorkMode } from "../shared/types";
 import { avatarUrl } from "./discord";
 
 export interface MemberRow {
@@ -13,6 +15,7 @@ export interface MemberRow {
   portfolio_url: string | null;
   role_keys: string;
   level: number;
+  badges: string;
   account_created_at: string;
   joined_server_at: string;
   last_login_at: string;
@@ -28,8 +31,11 @@ export interface QuestRow {
   engagement: Engagement;
   work_mode: WorkMode;
   location: string | null;
+  price_amount: number | null;
+  price_unit: string | null;
   created_at: string;
   expires_at: string;
+  pinned_at: string | null;
 }
 
 function parseList(json: string): string[] {
@@ -53,12 +59,14 @@ export function toMember(row: MemberRow): Member {
     joinedServerAt: row.joined_server_at,
     roleKeys: parseList(row.role_keys).filter((k): k is TrustRoleKey => k in TRUST_ROLES),
     level: row.level,
+    badges: parseList(row.badges).filter(isBadgeKey),
     ...(row.portfolio_url ? { portfolioUrl: row.portfolio_url } : {}),
     ...(avatar ? { avatarUrl: avatar } : {}),
   };
 }
 
 export function toQuest(row: QuestRow): Quest {
+  const price = { amount: row.price_amount, unit: row.price_unit };
   return {
     id: row.id,
     kind: row.kind,
@@ -69,9 +77,27 @@ export function toQuest(row: QuestRow): Quest {
     engagement: row.engagement,
     workMode: row.work_mode,
     ...(row.location ? { location: row.location } : {}),
+    ...(isPrice(price) ? { price } : {}),
     createdAt: row.created_at,
     expiresAt: row.expires_at,
+    ...(row.pinned_at ? { pinnedAt: row.pinned_at } : {}),
   };
+}
+
+export interface NoticeRow {
+  id: string;
+  badge_key: string;
+  created_at: string;
+  read_at: string | null;
+}
+
+/** Notices for badges that no longer exist are skipped. */
+export function toNotices(rows: NoticeRow[]): Notice[] {
+  return rows.flatMap((r) =>
+    isBadgeKey(r.badge_key)
+      ? [{ id: r.id, badge: r.badge_key, createdAt: r.created_at, ...(r.read_at ? { readAt: r.read_at } : {}) }]
+      : [],
+  );
 }
 
 /** The same trust maths the front end uses (shared/trust.ts), run on the server for the gate. */

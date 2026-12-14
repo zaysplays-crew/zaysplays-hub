@@ -186,6 +186,11 @@ export function computeTrust(signals: MemberSignals, now: Date = new Date()): Tr
   };
 }
 
+/** Server staff: may take down or pin any quest. */
+export function isStaff(trust: Pick<TrustResult, "tier">): boolean {
+  return trust.tier.key === "crew";
+}
+
 // ── Discord helpers (used by the real login) ────────────────────────
 
 const DISCORD_EPOCH = 1420070400000n;

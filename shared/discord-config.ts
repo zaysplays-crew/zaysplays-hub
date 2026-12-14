@@ -89,3 +89,11 @@ export const LEVEL_ROLES: { level: number; id: string; name?: string }[] = [
   { level: 100, id: "885002177951715338", name: "Level 100 | Dr. Lenduk" },
   { level: 125, id: "896768193492819998", name: "Level 125 | Super Lendis" },
 ];
+
+/**
+ * Discord roles that hand out a badge (not trust: these never change anyone's pill).
+ * One role per badge; what each badge means lives in shared/badges.ts.
+ */
+export const BADGE_ROLE_IDS = {
+  bugBounty: "1581994214496010282", // "Bug Bounty Hunter"
+} as const;

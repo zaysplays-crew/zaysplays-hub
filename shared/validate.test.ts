@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanPortfolioUrl, parseTags, validateNewQuest, validateProfile } from "./validate";
+import { cleanPortfolioUrl, parseTags, tagNote, validateNewQuest, validateProfile } from "./validate";
 
 const good = {
   kind: "looking",
@@ -48,6 +48,30 @@ describe("validateNewQuest", () => {
   it("caps tags at 5 and drops very long ones", () => {
     expect(parseTags("a,b,c,d,e,f,g")).toHaveLength(5);
     expect(parseTags(["x".repeat(25), "ok"])).toEqual(["ok"]);
+  });
+
+  it("never silently loses tags typed without commas", () => {
+    const five = ["one", "two", "three", "four", "five"];
+    expect(parseTags("one two three four five six")).toEqual(five);
+    expect(parseTags("#one #two #three #four #five #six")).toEqual(five);
+    expect(parseTags("react javascript typescript")).toEqual(["react", "javascript", "typescript"]);
+    expect(parseTags("one; two\nthree")).toEqual(["one", "two", "three"]);
+    expect(parseTags("c#, f#, pet rescue")).toEqual(["c#", "f#", "pet rescue"]);
+  });
+
+  it("tells the poster what was left out", () => {
+    expect(tagNote("react, design")).toBeNull();
+    expect(tagNote("a,b,c,d,e,f,g")).toContain("Left out: f, g.");
+    expect(tagNote("x".repeat(25))).toContain("Too long");
+    expect(tagNote("one two three four five")).toContain("commas");
+  });
+
+  it("takes a price only when it is whole rupees with a known unit", () => {
+    const r = validateNewQuest({ ...good, price: { amount: 15000, unit: "month", extra: 1 } });
+    expect(r.ok && r.value.price).toEqual({ amount: 15000, unit: "month" });
+    expect(validateNewQuest({ ...good, price: { amount: 1.5, unit: "month" } }).ok).toBe(false);
+    expect(validateNewQuest({ ...good, price: { amount: 9876543210, unit: "fixed" } }).ok).toBe(false);
+    expect(validateNewQuest({ ...good, price: 500 }).ok).toBe(false);
   });
 
   it("refuses links, contact details and scam phrasing, naming the field", () => {

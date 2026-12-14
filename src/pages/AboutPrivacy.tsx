@@ -81,7 +81,7 @@ export function AboutPrivacy(): ReactNode {
           </Q>
           <Q q="Can I edit a quest after posting it?">
             <p>
-              Not yet. Take the card down from your card's back side and post it again.
+              Not yet. Take it down with the bin button on your card, then post it again.
             </p>
           </Q>
           <Q q="Someone's being sketchy. What do I do?">
@@ -110,6 +110,10 @@ export function AboutPrivacy(): ReactNode {
           </li>
           <li>
             <strong>What you write:</strong> your bio, portfolio link and quests.
+          </li>
+          <li>
+            <strong>Badges and notifications:</strong> which badges you've earned, when we told you,
+            and whether you've read it. A role badge follows your Discord role.
           </li>
           <li>
             <strong>A login cookie:</strong> it keeps you logged in for 7 days. We store only a
@@ -146,7 +150,7 @@ export function AboutPrivacy(): ReactNode {
         <h2>Who can see what</h2>
         <p>
           Members who pass the gate can see your display name, @username, picture, pill, level,
-          time in the server, account age, bio, portfolio link and your live quests. Nobody else
+          time in the server, account age, badges, bio, portfolio link and your live quests. Nobody else
           can see the board at all.
         </p>
       </section>
@@ -156,7 +160,7 @@ export function AboutPrivacy(): ReactNode {
         <ul>
           <li>
             <strong>Delete everything:</strong> “Delete my data” on the “My card” page removes your
-            profile, quests and logins from our database straight away.
+            profile, badges, quests and logins from our database straight away.
           </li>
           <li>
             <strong>Take a quest down</strong> any time, or let it expire after {QUEST_LIFETIME_DAYS} days.

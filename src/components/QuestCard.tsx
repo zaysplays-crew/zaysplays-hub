@@ -1,11 +1,10 @@
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { Member, Quest } from "../../shared/types";
-import { QUEST_KINDS } from "../../shared/types";
-import { formatDuration, type TrustResult } from "../../shared/trust";
-import { TRUST_ROLES } from "../../shared/discord-config";
+import { PRICE_UNITS, QUEST_KINDS } from "../../shared/types";
+import { formatRupees } from "../../shared/price";
+import type { TrustResult } from "../../shared/trust";
 import { useSession } from "../session/session";
-import { useToast } from "./Toast";
-import { useConfirm } from "./ConfirmDialog";
+import { CardBack } from "./CardBack";
 import { Avatar } from "./Avatar";
 import { TrustPill } from "./TrustPill";
 import "./QuestCard.css";
@@ -21,18 +20,20 @@ function MessageIcon(): ReactNode {
   );
 }
 
-/** "6 yrs 2 mos" → years on one line, months on the next, so a wrapped box never splits "2 / mos". */
-function Duration({ days }: { days: number }): ReactNode {
-  const parts = formatDuration(days).match(/\d+ [a-z]+/g) ?? [formatDuration(days)];
+function TrashIcon(): ReactNode {
   return (
-    <>
-      {parts.map((part, i) => (
-        <span key={part} className="quest__stat-line">
-          {i > 0 && " "}
-          {part}
-        </span>
-      ))}
-    </>
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d="M4 7h16M10 11v6M14 11v6M5.5 7l1 12a2 2 0 0 0 2 1.8h7a2 2 0 0 0 2-1.8l1-12M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7" />
+    </svg>
+  );
+}
+
+function PinIcon({ filled }: { filled: boolean }): ReactNode {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d="M9 3h6l-1 6 3.5 3.5v2h-11v-2L10 9 9 3Z" />
+      <path d="M12 14.5V21" />
+    </svg>
   );
 }
 
@@ -49,18 +50,22 @@ export function QuestCard({
   author,
   trust,
   onRemove,
+  onTogglePin,
+  pinned = false,
 }: {
   quest: Quest;
   author: Member;
   trust: TrustResult;
   /** Given only when the viewer may take this card down (their own, or staff). */
   onRemove?: () => void;
+  /** Given only to staff. */
+  onTogglePin?: () => void;
+  /** Mark it as pinned (the board does this on "All quests"). */
+  pinned?: boolean;
 }): ReactNode {
   const { mode, me } = useSession();
   const demo = mode === "demo";
   const isMine = me?.id === author.id;
-  const toast = useToast();
-  const confirm = useConfirm();
   const [flipped, setFlipped] = useState(false);
   const detailsRef = useRef<HTMLParagraphElement>(null);
   const detailsId = useId();
@@ -72,29 +77,6 @@ export function QuestCard({
   const toFrontBtn = useRef<HTMLButtonElement>(null);
   const kind = QUEST_KINDS[quest.kind];
   const left = daysLeft(quest.expiresAt);
-
-  /**
-   * Portfolio links are written by members, so we always show the full address and ask first.
-   * It's a last line of defence in case a bad link ever slips past the checks on save.
-   * (A button, not a plain link, so middle-click and "open in new tab" can't skip the question.)
-   */
-  const openPortfolio = async (url: string): Promise<void> => {
-    const ok = await confirm({
-      title: "Leave the board?",
-      message: (
-        <>
-          <p>
-            You're about to open a link that {isMine ? "you" : author.displayName} added:
-          </p>
-          <p className="confirm__link">{url}</p>
-          <p>Only carry on if it looks right to you. Want to go there?</p>
-        </>
-      ),
-      confirmLabel: "Yes, open it",
-      cancelLabel: "No, stay here",
-    });
-    if (ok) window.open(url, "_blank", "noopener,noreferrer");
-  };
 
   // Measure the text, and again whenever the card's width changes (rotating a phone, resizing).
   useLayoutEffect(() => {
@@ -130,6 +112,11 @@ export function QuestCard({
               ⏳ {left === 0 ? "expires today" : `${left}d left`}
             </span>
           </div>
+          {pinned && (
+            <p className="quest__pinned">
+              <span aria-hidden="true">📌</span> Pinned
+            </p>
+          )}
           <h3 className="quest__title">{quest.title}</h3>
           <p
             ref={detailsRef}
@@ -166,6 +153,14 @@ export function QuestCard({
               ))}
             </ul>
           )}
+          {quest.price && (
+            <p className="quest__price">
+              <span className="quest__price-label">{kind.priceLabel}</span>
+              <span className="quest__price-tag">
+                <strong>{formatRupees(quest.price.amount)}</strong> {PRICE_UNITS[quest.price.unit]}
+              </span>
+            </p>
+          )}
           <div className="quest__by">
             <Avatar member={author} size={36} />
             <span className="quest__by-text">
@@ -180,101 +175,65 @@ export function QuestCard({
             <button ref={toBackBtn} type="button" className="quest__flip" onClick={() => flip(true)}>
               Who's this? <span aria-hidden="true">↻</span>
             </button>
-            {!isMine &&
-              (demo ? (
-                <span
-                  className="quest__dm"
-                  role="img"
-                  aria-label="Message (not available for demo members)"
-                  title="Demo member: no real Discord account"
+            <div className="quest__tools">
+              {onTogglePin && (
+                <button
+                  type="button"
+                  className="quest__tool"
+                  aria-pressed={Boolean(quest.pinnedAt)}
+                  aria-label={`Pin “${quest.title}” to the top`}
+                  title={quest.pinnedAt ? "Unpin" : "Pin to the top"}
+                  onClick={onTogglePin}
                 >
-                  <MessageIcon />
-                </span>
-              ) : (
-                <a
-                  className="quest__dm"
-                  href={`https://discord.com/users/${author.id}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Message ${author.displayName} on Discord (opens Discord)`}
-                  title="Message on Discord"
+                  <PinIcon filled={Boolean(quest.pinnedAt)} />
+                </button>
+              )}
+              {onRemove && (
+                <button
+                  type="button"
+                  className="quest__tool quest__tool--remove"
+                  aria-label={`Take down “${quest.title}”`}
+                  title="Take this quest down"
+                  onClick={onRemove}
                 >
-                  <MessageIcon />
-                </a>
-              ))}
+                  <TrashIcon />
+                </button>
+              )}
+              {!isMine &&
+                (demo ? (
+                  <span
+                    className="quest__dm"
+                    role="img"
+                    aria-label="Message (not available for demo members)"
+                    title="Demo member: no real Discord account"
+                  >
+                    <MessageIcon />
+                  </span>
+                ) : (
+                  <a
+                    className="quest__dm"
+                    href={`https://discord.com/users/${author.id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Message ${author.displayName} on Discord (opens Discord)`}
+                    title="Message on Discord"
+                  >
+                    <MessageIcon />
+                  </a>
+                ))}
+            </div>
           </div>
         </div>
 
         {/* ── BACK: the person ───────────────────────── */}
         <div className="quest__face quest__face--back" inert={!flipped}>
-          <div className="quest__person">
-            <Avatar member={author} size={56} />
-            <div>
-              <h3 className="quest__person-name">{author.displayName}</h3>
-              <p className="quest__handle">@{author.handle}</p>
-            </div>
-          </div>
-          <TrustPill trust={trust} name={author.displayName} />
-          <p className="quest__bio">{author.bio || "No bio yet."}</p>
-          <dl className="quest__stats">
-            <div>
-              <dt>Level</dt>
-              <dd className="quest__stat-big">{trust.level}</dd>
-            </div>
-            <div>
-              <dt>In server</dt>
-              <dd><Duration days={trust.daysInServer} /></dd>
-            </div>
-            <div>
-              <dt>Account</dt>
-              <dd><Duration days={trust.accountAgeDays} /></dd>
-            </div>
-          </dl>
-          {trust.notableRoles.length > 0 && (
-            <ul className="quest__roles" aria-label="Server roles">
-              {trust.notableRoles.slice(0, 4).map((k) => (
-                <li key={k}>{TRUST_ROLES[k].name}</li>
-              ))}
-            </ul>
-          )}
-          <div className="quest__actions">
-            {demo ? (
-              <button type="button" className="btn btn--taxi" aria-disabled="true" title="Demo member: no real Discord account">
-                DM on Discord
-              </button>
-            ) : (
-              <a className="btn btn--taxi" href={`https://discord.com/users/${author.id}`} target="_blank" rel="noopener noreferrer">
-                DM on Discord
-              </a>
-            )}
-            {author.portfolioUrl && /^https?:\/\//i.test(author.portfolioUrl) ? (
-              <button type="button" className="btn" onClick={() => void openPortfolio(author.portfolioUrl ?? "")}>
-                Portfolio
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="btn btn--empty"
-                onClick={() =>
-                  toast(
-                    isMine
-                      ? "You haven't added a portfolio yet. Add one on the “My card” page."
-                      : `${author.displayName} hasn't added a portfolio yet. Try asking them over DM!`,
-                  )
-                }
-              >
-                Portfolio
-              </button>
-            )}
-          </div>
-          <button ref={toFrontBtn} type="button" className="quest__flip" onClick={() => flip(false)}>
-            <span aria-hidden="true">↻</span> Back to the quest
-          </button>
-          {onRemove && (
-            <button type="button" className="quest__remove" onClick={onRemove}>
-              Take this quest down
+          <CardBack author={author} trust={trust} />
+          {/* Same row as "Who's this?" on the front, so the flip control stays put. */}
+          <div className="quest__foot">
+            <button ref={toFrontBtn} type="button" className="quest__flip" onClick={() => flip(false)}>
+              <span aria-hidden="true">↻</span> Back to the quest
             </button>
-          )}
+          </div>
         </div>
       </div>
     </article>

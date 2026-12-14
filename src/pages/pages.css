@@ -94,15 +94,6 @@
   color: var(--c-on-wall-muted);
 }
 
-.toast {
-  margin-bottom: var(--sp-4);
-  padding: var(--sp-3) var(--sp-4);
-  background: var(--tier-trusted-bg);
-  color: var(--tier-trusted-fg);
-  border: var(--border);
-  border-radius: var(--r-sm);
-  font-weight: 700;
-}
 
 .filters {
   display: grid;
@@ -129,6 +120,23 @@
   text-transform: uppercase;
   color: var(--c-on-wall-muted);
 }
+.filters__toggle {
+  align-self: flex-end;
+  min-height: var(--tap);
+  padding: 0 var(--sp-4);
+  border: 2px solid var(--c-on-wall-muted);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--c-on-wall);
+  font: 700 var(--fs-sm) / 1 var(--font-body);
+  cursor: pointer;
+}
+.filters__toggle[aria-pressed="true"] {
+  background: var(--c-taxi);
+  border-color: var(--c-taxi);
+  color: var(--c-taxi-ink);
+}
+
 .filters__tabs {
   display: flex;
   flex-wrap: wrap;
@@ -312,6 +320,8 @@
 .field-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  /* Keep a select the same height as its neighbour even when one of them has a hint below. */
+  align-items: start;
   gap: var(--sp-3);
 }
 /* ── FAQ ──────────────────────────────────────────── */
@@ -412,11 +422,52 @@
   border-radius: var(--r-sm);
   text-align: left;
 }
-.profile {
+/* My card: the form, with the live preview of the card's back to its right. */
+.mycard {
   display: grid;
   gap: var(--sp-5);
-  max-width: 40rem;
-  margin-inline: auto;
+  align-items: start;
+}
+.mycard > * {
+  min-width: 0;
+}
+/* The badges sit under the preview, so this column scrolls with the page instead of sticking. */
+.mycard__side {
+  display: grid;
+  gap: var(--sp-5);
+}
+.mycard .compose__preview {
+  position: static;
+  scroll-margin-top: var(--sp-4);
+}
+@media (min-width: 900px) {
+  .mycard {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    grid-template-rows: auto 1fr;
+  }
+  .mycard > .mycard__side {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+.mycard__sync {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+}
+/* A blurple shadow, so the Discord button stands out. */
+.btn.btn--discord-shadow {
+  box-shadow: var(--shadow-discord);
+}
+.btn.btn--discord-shadow:hover {
+  box-shadow: 5px 5px 0 var(--c-discord);
+}
+.btn.btn--discord-shadow:active {
+  box-shadow: 1px 1px 0 var(--c-discord);
+}
+.mycard__sync small {
+  color: var(--c-ink-muted);
 }
 .profile__danger h2 {
   font-size: var(--fs-lg);

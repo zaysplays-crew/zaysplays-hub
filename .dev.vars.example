@@ -3,6 +3,9 @@
 DISCORD_CLIENT_ID=
 DISCORD_CLIENT_SECRET=
 
+# Optional, for testing badges: your Discord user ID. You'll get the first-post pop-up on every post.
+BADGE_TEST_MEMBER_ID=
+
 # Only for `npm run roles` (one-off role ID lookup). The website itself doesn't use a bot.
 DISCORD_GUILD_ID=
 DISCORD_BOT_TOKEN=

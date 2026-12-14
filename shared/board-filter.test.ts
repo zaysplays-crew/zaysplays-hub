@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cityOptions, matchesLocation, matchesSearch } from "./board-filter";
+import { cityOptions, matchesLocation, matchesSearch, boardOrder } from "./board-filter";
 import type { Member, Quest } from "./types";
 
 const author = { displayName: "Asha K", handle: "asha.k" } as Member;
@@ -56,5 +56,17 @@ describe("location filter", () => {
       { value: "city:mumbai", label: "mumbai" },
       { value: "city:pune", label: "Pune" },
     ]);
+  });
+});
+
+describe("boardOrder", () => {
+  const q = (id: string, createdAt: string, pinnedAt?: string): Quest =>
+    ({ id, createdAt, ...(pinnedAt ? { pinnedAt } : {}) }) as Quest;
+  const list = [q("old-pin", "2026-01-01", "2026-02-01"), q("new", "2026-03-01"), q("mid", "2026-02-01")];
+  const ids = (pinsFirst: boolean): string[] => [...list].sort(boardOrder(pinsFirst)).map((x) => x.id);
+
+  it("puts pinned cards first only when asked", () => {
+    expect(ids(true)).toEqual(["old-pin", "new", "mid"]);
+    expect(ids(false)).toEqual(["new", "mid", "old-pin"]);
   });
 });

@@ -1,9 +1,17 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { Link, useLocation } from "react-router";
-import { ENGAGEMENTS, QUEST_KINDS, WORK_MODES, type Engagement, type QuestKind } from "../../shared/types";
-import { cityOptions, matchesLocation, matchesSearch } from "../../shared/board-filter";
-import { TIER_ORDER, TIERS, type TierKey } from "../../shared/trust";
+import { Link } from "react-router";
+import {
+  ENGAGEMENTS,
+  QUEST_KINDS,
+  WORK_MODES,
+  type Engagement,
+  type Quest,
+  type QuestKind,
+} from "../../shared/types";
+import { boardOrder, cityOptions, matchesLocation, matchesSearch } from "../../shared/board-filter";
+import { isStaff, TIER_ORDER, TIERS, type TierKey } from "../../shared/trust";
 import { useConfirm } from "../components/ConfirmDialog";
+import { useToast } from "../components/Toast";
 import { Gate } from "../components/Gate";
 import { QuestCard } from "../components/QuestCard";
 import { useSession } from "../session/session";
@@ -19,17 +27,17 @@ export function Board(): ReactNode {
 }
 
 function BoardInner(): ReactNode {
-  const { quests, questsLoaded, questsError, me, myTrust, memberById, trustOf, removeQuest, mode } =
+  const { quests, questsLoaded, questsError, me, myTrust, memberById, trustOf, removeQuest, setPinned } =
     useSession();
-  const location = useLocation();
-  const justPosted = (location.state as { posted?: boolean } | null)?.posted === true;
   const [kind, setKind] = useState<KindFilter>("all");
   const [query, setQuery] = useState("");
   const [minTier, setMinTier] = useState<TierKey>("new");
   const [engagement, setEngagement] = useState<"any" | Engagement>("any");
   const [where, setWhere] = useState("any");
-  const [removeError, setRemoveError] = useState<string | null>(null);
+  const [mineOnly, setMineOnly] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
   const confirm = useConfirm();
+  const toast = useToast();
 
   const takeDown = async (id: string): Promise<void> => {
     const sure = await confirm({
@@ -39,22 +47,46 @@ function BoardInner(): ReactNode {
       cancelLabel: "Keep it",
       tone: "danger",
     });
-    if (sure) setRemoveError(await removeQuest(id));
+    if (!sure) return;
+    const problem = await removeQuest(id);
+    setActionError(problem);
+    if (!problem) toast("Quest taken down.", { tone: "removed" });
   };
-  const isStaff = myTrust?.tier.key === "crew";
+  const staff = myTrust ? isStaff(myTrust) : false;
+
+  const togglePin = async (quest: Quest): Promise<void> => {
+    const pin = !quest.pinnedAt;
+    const sure = await confirm({
+      title: pin ? "Pin this quest?" : "Unpin this quest?",
+      message: pin
+        ? `“${quest.title}” will sit at the top of All quests, for everyone, until it is unpinned or expires.`
+        : `“${quest.title}” goes back to its usual place, newest first.`,
+      confirmLabel: pin ? "Yes, pin it" : "Yes, unpin it",
+      cancelLabel: "Not now",
+    });
+    if (!sure) return;
+    const problem = await setPinned(quest.id, pin);
+    setActionError(problem);
+    if (!problem)
+      toast(pin ? "📌 Pinned to the top of All quests." : "Unpinned. It's back in its usual place.", {
+        tone: "pin",
+      });
+  };
 
   const cities = useMemo(() => cityOptions(quests), [quests]);
   const filtersActive =
-    kind !== "all" || query.trim() !== "" || minTier !== "new" || engagement !== "any" || where !== "any";
+    kind !== "all" || query.trim() !== "" || minTier !== "new" || engagement !== "any" || where !== "any" || mineOnly;
   const clearFilters = (): void => {
     setKind("all");
     setQuery("");
     setMinTier("new");
     setEngagement("any");
     setWhere("any");
+    setMineOnly(false);
   };
 
   const rows = useMemo(() => {
+    const order = boardOrder(kind === "all");
     return quests
       .map((quest) => {
         const author = memberById(quest.authorId);
@@ -62,12 +94,15 @@ function BoardInner(): ReactNode {
       })
       .filter((r): r is NonNullable<typeof r> => r !== null)
       .filter((r) => kind === "all" || r.quest.kind === kind)
+      .filter((r) => !mineOnly || r.author.id === me?.id)
       .filter((r) => engagement === "any" || r.quest.engagement === engagement)
       .filter((r) => matchesLocation(r.quest, where))
       .filter((r) => r.trust.tier.rank <= TIERS[minTier].rank)
       .filter((r) => matchesSearch(r.quest, r.author, query))
-      .sort((a, b) => b.quest.createdAt.localeCompare(a.quest.createdAt));
-  }, [quests, memberById, trustOf, kind, query, minTier, engagement, where]);
+      .sort((a, b) => order(a.quest, b.quest));
+  }, [quests, memberById, trustOf, kind, query, minTier, engagement, where, mineOnly, me?.id]);
+  /** "My quests" is on and I simply haven't posted, as opposed to other filters hiding my cards. */
+  const nothingOfMine = mineOnly && !quests.some((q) => q.authorId === me?.id);
 
   const tabs: { key: KindFilter; label: string }[] = [
     { key: "all", label: "All quests" },
@@ -89,12 +124,6 @@ function BoardInner(): ReactNode {
           ＋ Post a quest
         </Link>
       </section>
-
-      {justPosted && (
-        <p className="toast" role="status">
-          🎉 Quest posted!{mode === "demo" && " (Demo: it disappears when you refresh.)"}
-        </p>
-      )}
 
       <div className="filters" role="search">
         <div className="filters__row">
@@ -168,12 +197,22 @@ function BoardInner(): ReactNode {
               ))}
             </select>
           </label>
+          {me && (
+            <button
+              type="button"
+              className="filters__toggle"
+              aria-pressed={mineOnly}
+              onClick={() => setMineOnly((on) => !on)}
+            >
+              My quests
+            </button>
+          )}
         </div>
       </div>
 
-      {removeError && (
+      {actionError && (
         <p className="form-error" role="alert">
-          {removeError}
+          {actionError}
         </p>
       )}
       {questsError && (
@@ -184,7 +223,7 @@ function BoardInner(): ReactNode {
 
       <p className="board-count" aria-live="polite">
         {questsLoaded
-          ? `${rows.length} ${rows.length === 1 ? "quest" : "quests"} ${filtersActive ? "match" : "on the board"}`
+          ? `${rows.length} ${rows.length === 1 ? "quest" : "quests"} ${filtersActive ? (rows.length === 1 ? "matches" : "match") : "on the board"}`
           : "Loading the board…"}
         {filtersActive && (
           <>
@@ -199,11 +238,15 @@ function BoardInner(): ReactNode {
       {!questsLoaded ? null : rows.length === 0 ? (
         <div className="panel empty">
           <p className="gate__emoji" aria-hidden="true">🦗</p>
-          <h2>{filtersActive ? "No quests match that" : "Nothing here… yet"}</h2>
+          <h2>
+            {nothingOfMine ? "You have no quests up" : filtersActive ? "No quests match that" : "Nothing here… yet"}
+          </h2>
           <p>
-            {filtersActive
-              ? "Try different words or loosen the filters."
-              : "Be the first to post one!"}
+            {nothingOfMine
+              ? "Post one and it will show up here."
+              : filtersActive
+                ? "Try different words or loosen the filters."
+                : "Be the first to post one!"}
           </p>
           {filtersActive && (
             <button type="button" className="btn" onClick={clearFilters}>
@@ -219,8 +262,12 @@ function BoardInner(): ReactNode {
               quest={r.quest}
               author={r.author}
               trust={r.trust}
+              pinned={kind === "all" && Boolean(r.quest.pinnedAt)}
+              onTogglePin={
+                staff ? () => void togglePin(r.quest) : undefined
+              }
               onRemove={
-                me && (r.author.id === me.id || isStaff) ? () => void takeDown(r.quest.id) : undefined
+                me && (r.author.id === me.id || staff) ? () => void takeDown(r.quest.id) : undefined
               }
             />
           ))}

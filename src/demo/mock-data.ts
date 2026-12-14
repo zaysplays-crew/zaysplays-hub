@@ -24,6 +24,7 @@ export const DEMO_MEMBERS: Member[] = [
     joinedServerAt: ago(2200),
     roleKeys: ["shivsainik", "crew2k", "yearOneFam"],
     level: 50,
+    badges: ["first-post"],
   },
   {
     id: "demo-vadapav",
@@ -35,6 +36,7 @@ export const DEMO_MEMBERS: Member[] = [
     joinedServerAt: ago(1950),
     roleKeys: ["karyakarta", "yearOneFam"],
     level: 30,
+    badges: ["bug-bounty", "first-post"],
     portfolioUrl: "https://example.com",
   },
   {
@@ -47,6 +49,7 @@ export const DEMO_MEMBERS: Member[] = [
     joinedServerAt: ago(1100),
     roleKeys: ["zpFoundingCrew", "crew10k"],
     level: 40,
+    badges: ["bug-bounty"],
   },
   {
     id: "demo-bombayduck",
@@ -116,6 +119,7 @@ export const DEMO_QUESTS: Quest[] = [
     tags: ["design", "figma", "ui/ux"],
     engagement: "Internship",
     workMode: "Hybrid",
+    price: { amount: 150000, unit: "month" },
     location: "Mumbai",
     ...posted(2),
   },
@@ -129,6 +133,7 @@ export const DEMO_QUESTS: Quest[] = [
     tags: ["react", "typescript", "frontend"],
     engagement: "Full-time",
     workMode: "Remote",
+    price: { amount: 800, unit: "hour" },
     ...posted(1),
   },
   {

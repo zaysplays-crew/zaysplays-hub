@@ -11,6 +11,8 @@ export interface Env {
   /** Set in .dev.vars locally and as Cloudflare secrets in production. */
   DISCORD_CLIENT_ID?: string;
   DISCORD_CLIENT_SECRET?: string;
+  /** Testing aid: this member gets the first-post pop-up again on every quest they post. */
+  BADGE_TEST_MEMBER_ID?: string;
   /**
    * Cloudflare's built-in rate limiter, used for read traffic (see wrangler.jsonc).
    * Optional so local development and tests run fine without it.
@@ -42,8 +44,13 @@ export async function startSession(c: Context<AppEnv>, memberId: string): Promis
   const token = newToken();
   const now = new Date();
   const expires = new Date(now.getTime() + SESSION_DAYS * 86_400_000);
+  // Logging in again (e.g. "Sync with Discord") replaces the old login instead of piling up.
+  const previous = getCookie(c, SESSION_COOKIE);
   await c.env.DB.batch([
     c.env.DB.prepare("DELETE FROM sessions WHERE expires_at < ?").bind(now.toISOString()),
+    ...(previous
+      ? [c.env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(await hashToken(previous))]
+      : []),
     c.env.DB
       .prepare("INSERT INTO sessions (token_hash, member_id, created_at, expires_at) VALUES (?, ?, ?, ?)")
       .bind(await hashToken(token), memberId, now.toISOString(), expires.toISOString()),

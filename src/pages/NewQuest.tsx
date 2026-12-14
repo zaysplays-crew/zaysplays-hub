@@ -3,19 +3,23 @@ import { useNavigate } from "react-router";
 import {
   ENGAGEMENTS,
   LIMITS,
+  PRICE_UNITS,
   QUEST_KINDS,
   QUEST_LIFETIME_DAYS,
   WORK_MODES,
   type Engagement,
+  type PriceUnit,
   type Quest,
   type QuestKind,
   type WorkMode,
 } from "../../shared/types";
 import { Gate } from "../components/Gate";
 import { QuestCard } from "../components/QuestCard";
+import { useToast } from "../components/Toast";
 import { useSession } from "../session/session";
 import { scanFields } from "../../shared/moderation";
-import { parseTags } from "../../shared/validate";
+import { parseTags, tagNote } from "../../shared/validate";
+import { formatRupees, parseAmount } from "../../shared/price";
 
 export function NewQuest(): ReactNode {
   return (
@@ -26,7 +30,8 @@ export function NewQuest(): ReactNode {
 }
 
 function NewQuestForm(): ReactNode {
-  const { me, myTrust, quests, addQuest } = useSession();
+  const { me, myTrust, quests, addQuest, mode } = useSession();
+  const toast = useToast();
   const navigate = useNavigate();
   const uid = useId();
   const [kind, setKind] = useState<QuestKind>("looking");
@@ -36,6 +41,8 @@ function NewQuestForm(): ReactNode {
   const [engagement, setEngagement] = useState<Engagement>("Freelance");
   const [workMode, setWorkMode] = useState<WorkMode>("Remote");
   const [location, setLocation] = useState("");
+  const [amountRaw, setAmountRaw] = useState("");
+  const [unit, setUnit] = useState<PriceUnit>("fixed");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -51,6 +58,10 @@ function NewQuestForm(): ReactNode {
     { label: "city", text: location },
   ]);
 
+  const amount = parseAmount(amountRaw);
+  const price = typeof amount === "number" ? { amount, unit } : undefined;
+  const tagsHint = tagNote(tagsRaw);
+
   const now = new Date();
   const draft: Quest = {
     id: "draft",
@@ -62,6 +73,7 @@ function NewQuestForm(): ReactNode {
     engagement,
     workMode,
     location: location.trim() || undefined,
+    price,
     createdAt: now.toISOString(),
     expiresAt: new Date(now.getTime() + QUEST_LIFETIME_DAYS * 86_400_000).toISOString(),
   };
@@ -78,10 +90,21 @@ function NewQuestForm(): ReactNode {
       engagement,
       workMode,
       ...(location.trim() ? { location: location.trim() } : {}),
+      ...(price ? { price } : {}),
     });
     setSaving(false);
-    if (problem) setError(problem);
-    else navigate("/quests", { state: { posted: true } });
+    if (problem) {
+      setError(problem);
+      return;
+    }
+    toast("🎉 Quest posted!", {
+      tone: "posted",
+      detail:
+        mode === "demo"
+          ? "Demo: it disappears when you refresh."
+          : `It's on the board for ${QUEST_LIFETIME_DAYS} days.`,
+    });
+    navigate("/quests");
   };
 
   return (
@@ -142,10 +165,19 @@ function NewQuestForm(): ReactNode {
           </small>
         </div>
 
-        <label className="field">
-          <span>Tags (comma separated, up to {LIMITS.tags})</span>
-          <input value={tagsRaw} onChange={(e) => setTagsRaw(e.target.value)} placeholder="react, design, editing" />
-        </label>
+        <div className="field">
+          <label htmlFor={`${uid}-tags`}>Tags (comma separated, up to {LIMITS.tags})</label>
+          <input
+            id={`${uid}-tags`}
+            aria-describedby={`${uid}-tags-hint`}
+            value={tagsRaw}
+            onChange={(e) => setTagsRaw(e.target.value)}
+            placeholder="react, design, editing"
+          />
+          <small id={`${uid}-tags-hint`} role="status">
+            {tagsHint}
+          </small>
+        </div>
 
         <div className="field-row">
           <label className="field">
@@ -171,6 +203,37 @@ function NewQuestForm(): ReactNode {
           <input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Mumbai" maxLength={LIMITS.location} />
         </label>
 
+        <div className="field-row">
+          <div className="field">
+            <label htmlFor={`${uid}-price`}>{kind === "hiring" ? "Budget in ₹" : "Your rate in ₹"}</label>
+            <input
+              id={`${uid}-price`}
+              inputMode="numeric"
+              aria-describedby={`${uid}-price-hint`}
+              aria-invalid={amount === null}
+              value={amountRaw}
+              onChange={(e) => setAmountRaw(e.target.value)}
+              placeholder="15000"
+              maxLength={16}
+            />
+            <small id={`${uid}-price-hint`} role="status">
+              {amount === null
+                ? `Use digits only, from 1 to ${formatRupees(LIMITS.priceMax)}.`
+                : price
+                  ? `Shows as ${formatRupees(price.amount)} ${PRICE_UNITS[price.unit]}.`
+                  : "Optional."}
+            </small>
+          </div>
+          <label className="field">
+            <span>Paid</span>
+            <select value={unit} onChange={(e) => setUnit(e.target.value as PriceUnit)}>
+              <option value="fixed">As a fixed amount</option>
+              <option value="hour">Per hour</option>
+              <option value="month">Per month</option>
+            </select>
+          </label>
+        </div>
+
         <p className="compose__note">
           Your card stays up for {QUEST_LIFETIME_DAYS} days, then quietly expires so the board stays
           fresh.
@@ -191,7 +254,7 @@ function NewQuestForm(): ReactNode {
             {error}
           </p>
         )}
-        <button type="submit" className="btn btn--taxi" disabled={saving || full || textProblem !== null}>
+        <button type="submit" className="btn btn--taxi" disabled={saving || full || textProblem !== null || amount === null}>
           {saving ? "Pinning…" : "Pin it to the board 📌"}
         </button>
       </form>

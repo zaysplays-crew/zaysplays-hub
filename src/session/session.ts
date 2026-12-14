@@ -3,7 +3,7 @@
  * Two providers fill it in: Live (real Discord login + database) and Demo (fake members).
  */
 import { createContext, useContext } from "react";
-import type { Member, NewQuestInput, ProfileInput, Quest } from "../../shared/types";
+import type { Member, NewQuestInput, Notice, ProfileInput, Quest } from "../../shared/types";
 import { computeTrust, type TrustResult } from "../../shared/trust";
 
 export interface Session {
@@ -21,9 +21,16 @@ export interface Session {
   trustOf: (m: Member) => TrustResult;
   login: () => void;
   logout: () => Promise<void>;
+  /** Log in with Discord again to pick up new roles, and come back to My card. */
+  syncWithDiscord: () => void;
+  /** My notifications, newest first. */
+  notices: Notice[];
+  markRead: (ids: string[]) => Promise<void>;
   /** Each of these resolves to an error message, or null when it worked. */
   addQuest: (input: NewQuestInput) => Promise<string | null>;
   removeQuest: (id: string) => Promise<string | null>;
+  /** Crew only. */
+  setPinned: (id: string, pinned: boolean) => Promise<string | null>;
   saveProfile: (input: ProfileInput) => Promise<string | null>;
   deleteAccount: () => Promise<string | null>;
   /** Only in demo mode: the fake members and the "pretend to be" switch. */

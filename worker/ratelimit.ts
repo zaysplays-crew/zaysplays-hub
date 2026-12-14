@@ -22,6 +22,8 @@ export const RULES = {
   postQuest: { name: "post-quest", limit: 3, windowSec: 600, by: "member" },
   saveProfile: { name: "save-profile", limit: 5, windowSec: 60, by: "member" },
   removeQuest: { name: "remove-quest", limit: 10, windowSec: 60, by: "member" },
+  pinQuest: { name: "pin-quest", limit: 20, windowSec: 60, by: "member" },
+  markRead: { name: "mark-read", limit: 20, windowSec: 60, by: "member" },
   deleteAccount: { name: "delete-account", limit: 3, windowSec: 3600, by: "member" },
   loginStart: { name: "login-start", limit: 20, windowSec: 600, by: "ip" },
   loginCallback: { name: "login-callback", limit: 30, windowSec: 600, by: "ip" },

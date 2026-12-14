@@ -1,0 +1,248 @@
+/* ── The bell ─────────────────────────────────────── */
+.bell {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 2px solid var(--c-wall-dot);
+  border-radius: 50%;
+  background: var(--c-wall-2);
+  color: var(--c-on-wall);
+  cursor: pointer;
+}
+.bell:hover {
+  border-color: var(--c-taxi);
+  color: var(--c-taxi);
+}
+.bell__count {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 20px;
+  padding: 0 var(--sp-1);
+  border-radius: var(--r-pill);
+  background: var(--c-dot);
+  color: var(--c-ink);
+  font: 800 var(--fs-xs) / 20px var(--font-body);
+  text-align: center;
+}
+/* Phones: beside the site name, so it isn't buried under the wrapped menu. */
+@media (max-width: 719px) {
+  .site-header .bell {
+    position: absolute;
+    top: var(--sp-5);
+    right: var(--gutter);
+  }
+}
+
+/* ── The list: full screen on phones, a side drawer on bigger screens ── */
+.drawer {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: 0 0 0 auto;
+  padding: var(--sp-4);
+  border: 0;
+  background: var(--c-paper);
+  color: var(--c-ink);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.drawer::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+@media (min-width: 720px) {
+  .drawer {
+    width: 23rem;
+    border-left: var(--border);
+    animation: drawer-in var(--dur-base) var(--ease-out);
+  }
+}
+@keyframes drawer-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+.drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.drawer__head h2 {
+  font-size: var(--fs-lg);
+}
+.drawer__close,
+.drawer__sort {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  background: none;
+  border: 0;
+  color: var(--c-ink);
+  font: 700 var(--fs-sm) / 1 var(--font-body);
+  cursor: pointer;
+}
+.drawer__sort {
+  padding: 0 var(--sp-2);
+  margin-left: calc(var(--sp-2) * -1);
+}
+.drawer__empty {
+  margin-top: var(--sp-4);
+  color: var(--c-ink-muted);
+}
+.drawer__list {
+  display: grid;
+  gap: var(--sp-2);
+  margin: var(--sp-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.drawer__list button {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  padding: var(--sp-3);
+  border: 1.5px solid var(--c-line);
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--c-ink);
+  font: var(--fs-sm) / 1.3 var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+.drawer__list button[data-unread="true"] {
+  border: var(--border);
+  background: var(--c-paper-2);
+}
+.drawer__list button:hover {
+  border-color: var(--c-ink);
+}
+.drawer__list svg {
+  flex: none;
+}
+.drawer__list span {
+  display: grid;
+  min-width: 0;
+}
+.drawer__list small {
+  color: var(--c-ink-muted);
+}
+
+/* ── Congratulations ──────────────────────────────── */
+.celebrate {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: var(--sp-4);
+  border: 0;
+  background: transparent;
+  overflow: auto;
+}
+.celebrate[open] {
+  display: grid;
+}
+.celebrate::backdrop {
+  background: rgb(0 0 0 / 0.65);
+}
+.celebrate__box {
+  position: relative; /* above the confetti */
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-3);
+  width: min(100%, 24rem);
+  margin: auto;
+  padding: var(--sp-5);
+  background: var(--c-paper);
+  color: var(--c-ink);
+  border: var(--border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-pop-lg);
+  text-align: center;
+  overflow-wrap: anywhere;
+  animation: celebrate-in var(--dur-flip) var(--ease-spring);
+}
+.celebrate__box h2 {
+  font-size: var(--fs-xl);
+}
+.celebrate__badge {
+  animation: badge-in calc(var(--dur-flip) * 2) var(--ease-spring);
+}
+.celebrate__subtitle {
+  font: 800 var(--fs-md) / 1.3 var(--font-display);
+}
+.celebrate__hint {
+  color: var(--c-ink-muted);
+  font-size: var(--fs-sm);
+}
+.celebrate__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-2);
+}
+@keyframes celebrate-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+@keyframes badge-in {
+  from {
+    transform: rotate(-200deg) scale(0.2);
+  }
+}
+
+/* ── Confetti ─────────────────────────────────────── */
+.confetti {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.confetti span {
+  position: absolute;
+  top: -5%;
+  left: var(--x);
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--c-taxi);
+  animation: confetti-fall var(--time) linear var(--delay) both;
+}
+.confetti span:nth-child(5n + 1) {
+  background: var(--c-dot);
+}
+.confetti span:nth-child(5n + 2) {
+  background: var(--tier-trusted-bg);
+}
+.confetti span:nth-child(5n + 3) {
+  background: var(--c-discord);
+}
+.confetti span:nth-child(5n + 4) {
+  background: var(--tier-og-bg);
+}
+.confetti span:nth-child(3n) {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+@keyframes confetti-fall {
+  to {
+    translate: var(--drift) 112vh;
+    rotate: var(--turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confetti {
+    display: none;
+  }
+}
