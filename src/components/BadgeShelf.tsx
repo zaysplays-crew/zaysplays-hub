@@ -41,7 +41,7 @@ export function BadgeShelf(): ReactNode {
                 title={BADGES[slot.key].name}
                 onClick={() => setPicked(slot.key)}
               >
-                <BadgeArt badge={slot.key} size={40} />
+                <BadgeArt badge={slot.key} size={40} plain={slot.kind === "locked"} />
               </button>
             </li>
           ) : (
@@ -59,17 +59,23 @@ export function BadgeShelf(): ReactNode {
         )}
       </ul>
       {shown && (
-        <p className="shelf__detail" aria-live="polite">
-          <strong>{BADGES[shown].name}</strong>
-          <em>{BADGES[shown].subtitle}</em>
-          <small>
-            {shownEarned
-              ? earnedOn
-                ? `Earned ${formatDay(earnedOn)}`
-                : "Earned"
-              : `Not earned yet. ${BADGES[shown].howTo}`}
-          </small>
-        </p>
+        <div className="shelf__detail">
+          {/* The picked badge, up close. A new key per badge, so a finish never carries over. */}
+          <span key={shown} className="shelf__big" data-kind={shownEarned ? "earned" : "locked"}>
+            <BadgeArt badge={shown} size={88} plain={!shownEarned} />
+          </span>
+          <p className="shelf__about" aria-live="polite">
+            <strong>{BADGES[shown].name}</strong>
+            <em>{BADGES[shown].subtitle}</em>
+            <small>
+              {shownEarned
+                ? earnedOn
+                  ? `Earned ${formatDay(earnedOn)}`
+                  : "Earned"
+                : `Not earned yet. ${BADGES[shown].howTo}`}
+            </small>
+          </p>
+        </div>
       )}
       <p className="shelf__legend">
         {count("soon")} not revealed yet. {count("hidden")} marked “?” are hidden: very rare, and secret

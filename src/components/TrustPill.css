@@ -51,6 +51,13 @@
   text-align: left;
   animation: pill-pop-in var(--dur-base) var(--ease-spring);
 }
+/* Beside the name at the top of a card: opens downwards, lined up with the pill's right edge. */
+.pill-wrap[data-align="right"] .pill-pop {
+  top: calc(100% + 10px);
+  bottom: auto;
+  left: auto;
+  right: 0;
+}
 .pill-pop__title {
   display: block;
   font-family: var(--font-display);

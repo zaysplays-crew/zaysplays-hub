@@ -4,7 +4,14 @@
  */
 import { BADGE_ROLE_IDS } from "./discord-config";
 
-export type BadgeKey = "bug-bounty" | "first-post";
+export type BadgeKey =
+  | "bug-bounty"
+  | "first-post"
+  | "meter-down"
+  | "shutter-up"
+  | "nice-to-meet-you"
+  | "show-dont-tell"
+  | "early-bird";
 
 export interface BadgeInfo {
   name: string;
@@ -18,6 +25,8 @@ export interface BadgeInfo {
   roleId?: string;
   /** Very rare: its name and drawing stay secret until it's earned. */
   hidden?: boolean;
+  /** A special moving surface on the drawing. */
+  finish?: "foil";
 }
 
 export const BADGES: Record<BadgeKey, BadgeInfo> = {
@@ -34,6 +43,37 @@ export const BADGES: Record<BadgeKey, BadgeInfo> = {
     subtitle: "First to break the silence.",
     howTo: "Post your first quest.",
     earnedFor: "for posting your first quest",
+  },
+  "meter-down": {
+    name: "Meter Down",
+    subtitle: "Your ride has started.",
+    howTo: "Post a “Looking for work” quest.",
+    earnedFor: "for your first “Looking for work” quest",
+  },
+  "shutter-up": {
+    name: "Shutter Up",
+    subtitle: "Open for business.",
+    howTo: "Post a “Hiring / needs help” quest.",
+    earnedFor: "for your first “Hiring” quest",
+  },
+  "nice-to-meet-you": {
+    name: "Nice to Meet You",
+    subtitle: "Now they know you.",
+    howTo: "Add a bio on My card.",
+    earnedFor: "for adding a bio",
+  },
+  "show-dont-tell": {
+    name: "Show, Don't Tell",
+    subtitle: "Your work speaks.",
+    howTo: "Add a portfolio link on My card.",
+    earnedFor: "for adding a portfolio link",
+  },
+  "early-bird": {
+    name: "Early Bird",
+    subtitle: "Here before the crowd.",
+    howTo: "Post a quest during early access.",
+    earnedFor: "for posting a quest during early access",
+    finish: "foil",
   },
 };
 

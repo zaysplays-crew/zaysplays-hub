@@ -36,7 +36,7 @@ export const DEMO_MEMBERS: Member[] = [
     joinedServerAt: ago(1950),
     roleKeys: ["karyakarta", "yearOneFam"],
     level: 30,
-    badges: ["bug-bounty", "first-post"],
+    badges: ["early-bird", "bug-bounty", "first-post", "shutter-up", "show-dont-tell"],
     portfolioUrl: "https://example.com",
   },
   {

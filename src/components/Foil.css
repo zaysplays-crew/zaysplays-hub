@@ -1,0 +1,56 @@
+/* The gold foil finish: brushed metal and a band of light that follow the pointer. */
+.foil {
+  display: inline-block;
+  flex: none;
+  line-height: 0;
+  perspective: 600px;
+}
+.foil__card {
+  position: relative;
+  display: block;
+  isolation: isolate;
+  transform: rotateY(calc(var(--foil-x, 0) * 22deg)) rotateX(calc(var(--foil-y, 0) * -22deg))
+    scale(calc(1 + var(--foil-on, 0) * 0.07));
+  filter: drop-shadow(calc(var(--foil-x, 0) * -4px) calc(2px - var(--foil-y, 0) * 3px) 3px var(--c-foil-drop));
+}
+.foil__card svg {
+  display: block;
+}
+.foil__brush,
+.foil__glint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* The same scalloped outline as the seal (BadgeArt.tsx), so the shine stays inside it. */
+  -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2064%2064'%3E%3Cpath%20d%3D'M60.6%2C32%20Q64.7%2C37.77%2058.88%2C41.78%20Q60.75%2C48.6%2053.91%2C50.38%20Q53.34%2C57.43%2046.3%2C56.77%20Q43.36%2C63.2%2036.97%2C60.17%20Q32%2C65.2%2027.03%2C60.17%20Q20.64%2C63.2%2017.7%2C56.77%20Q10.66%2C57.43%2010.09%2C50.38%20Q3.25%2C48.6%205.12%2C41.78%20Q-0.7%2C37.77%203.4%2C32%20Q-0.7%2C26.23%205.12%2C22.22%20Q3.25%2C15.4%2010.09%2C13.62%20Q10.66%2C6.57%2017.7%2C7.23%20Q20.64%2C0.8%2027.03%2C3.83%20Q32%2C-1.2%2036.97%2C3.83%20Q43.36%2C0.8%2046.3%2C7.23%20Q53.34%2C6.57%2053.91%2C13.62%20Q60.75%2C15.4%2058.88%2C22.22%20Q64.7%2C26.23%2060.6%2C32Z'%2F%3E%3C%2Fsvg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2064%2064'%3E%3Cpath%20d%3D'M60.6%2C32%20Q64.7%2C37.77%2058.88%2C41.78%20Q60.75%2C48.6%2053.91%2C50.38%20Q53.34%2C57.43%2046.3%2C56.77%20Q43.36%2C63.2%2036.97%2C60.17%20Q32%2C65.2%2027.03%2C60.17%20Q20.64%2C63.2%2017.7%2C56.77%20Q10.66%2C57.43%2010.09%2C50.38%20Q3.25%2C48.6%205.12%2C41.78%20Q-0.7%2C37.77%203.4%2C32%20Q-0.7%2C26.23%205.12%2C22.22%20Q3.25%2C15.4%2010.09%2C13.62%20Q10.66%2C6.57%2017.7%2C7.23%20Q20.64%2C0.8%2027.03%2C3.83%20Q32%2C-1.2%2036.97%2C3.83%20Q43.36%2C0.8%2046.3%2C7.23%20Q53.34%2C6.57%2053.91%2C13.62%20Q60.75%2C15.4%2058.88%2C22.22%20Q64.7%2C26.23%2060.6%2C32Z'%2F%3E%3C%2Fsvg%3E") center / 100% 100% no-repeat;
+}
+.foil__brush {
+  mix-blend-mode: overlay;
+  opacity: calc(0.55 + var(--foil-on, 0) * 0.45);
+  background: repeating-linear-gradient(
+      100deg,
+      var(--c-foil-brush) 0 3%,
+      var(--c-foil-shade) 3% 6%,
+      var(--c-foil-gleam) 6% 9%
+    )
+    calc(var(--foil-x, 0) * 60%) 0 / 200% 100%;
+}
+.foil__glint {
+  mix-blend-mode: screen;
+  opacity: calc(0.35 + var(--foil-on, 0) * 0.65);
+  background: linear-gradient(
+      115deg,
+      transparent 38%,
+      var(--c-foil-soft) 45%,
+      var(--c-foil-white) 50%,
+      var(--c-foil-soft) 55%,
+      transparent 62%
+    )
+    calc(50% - var(--foil-x, 0) * 140%) calc(50% - var(--foil-y, 0) * 60%) / 300% 300%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .foil__card {
+    transform: none;
+  }
+}

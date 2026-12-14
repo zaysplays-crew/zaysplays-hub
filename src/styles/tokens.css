@@ -25,9 +25,30 @@
   --c-tape: rgb(255 236 160 / 0.75);
   --c-pin: #b8246f; /* pin toasts */
   --c-pin-bg: #ffe0ef;
-  --c-ice-top: #eef7ff; /* the ice cube badge: three faces of one block */
+  /* Badge art. The ice cube: three faces, then its seams and its outer edge. */
+  --c-ice-top: #eef7ff;
   --c-ice-left: #cfe6ff;
-  --c-ice-right: #8fbce8;
+  --c-ice-right: #97c2ec;
+  --c-ice-seam: #6fa8dc;
+  --c-ice-edge: #b9ddfb;
+  --c-art-green: #2f8f7f;
+  --c-art-orange: #ff8a3d;
+  --c-art-beak: #ffb02e;
+  --c-art-worm: #ff8fb0;
+  --c-art-bird: #4db2ec;
+  --c-art-wing: #2f8fd0;
+  /* Gold foil: the seal's rim, then the light that moves across it. */
+  --c-gold-dark: #8a6a12;
+  --c-gold: #c99a1e;
+  --c-gold-shade: #9c7714;
+  --c-gold-light: #ffe89a;
+  --c-gold-shine: #fff6cf;
+  --c-foil-brush: rgb(255 214 90 / 0.55);
+  --c-foil-shade: rgb(120 86 10 / 0.25);
+  --c-foil-gleam: rgb(255 246 200 / 0.6);
+  --c-foil-soft: rgb(255 240 170 / 0.35);
+  --c-foil-white: rgb(255 255 255 / 0.95);
+  --c-foil-drop: rgb(0 0 0 / 0.45);
   --c-dot: #ff4d67; /* "new" dot on the top bar */
   --c-dot-halo: rgb(255 77 103 / 0.3);
 

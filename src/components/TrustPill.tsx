@@ -1,6 +1,7 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 import type { TrustResult } from "../../shared/trust";
+import { usePopover } from "./usePopover";
 import "./TrustPill.css";
 
 export const TRUST_FAQ_PATH = "/quests/how-trust-works";
@@ -18,78 +19,28 @@ export function TierBadge({ tier }: { tier: TrustResult["tier"] }): ReactNode {
  * Pill + "why?" popover. Hover (mouse), tap (touch) or Enter/Space (keyboard)
  * opens it; Escape or clicking outside closes it.
  */
-export function TrustPill({ trust, name }: { trust: TrustResult; name: string }): ReactNode {
-  const [open, setOpen] = useState(false);
-  const panelId = useId();
-  const wrapRef = useRef<HTMLSpanElement>(null);
-  const hoverTimer = useRef<number | undefined>(undefined);
-  const openedByHover = useRef(false);
-
-  // Nudge the popover sideways so it never runs off the screen (360px phones).
-  const panelRef = useRef<HTMLSpanElement>(null);
-  const [shift, setShift] = useState(0);
-  useLayoutEffect(() => {
-    if (!open || !panelRef.current || !wrapRef.current) {
-      setShift(0);
-      return;
-    }
-    const margin = 12;
-    // Not window.innerWidth: phones widen that to fit an overflowing popover before we measure it.
-    const screenWidth = document.documentElement.clientWidth;
-    // The popover starts at the pill's left edge. offsetWidth ignores the pop-in scaling.
-    const left = wrapRef.current.getBoundingClientRect().left;
-    const width = panelRef.current.offsetWidth;
-    const overRight = left + width - (screenWidth - margin);
-    setShift(overRight > 0 ? -Math.min(overRight, left - margin) : 0);
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent): void => {
-      if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("pointerdown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
+export function TrustPill({
+  trust,
+  name,
+  align = "left",
+}: {
+  trust: TrustResult;
+  name: string;
+  /** "right" when the pill sits at the right-hand edge: the popover then grows leftwards. */
+  align?: "left" | "right";
+}): ReactNode {
+  const { open, panelId, wrapRef, panelRef, shift, wrapProps, toggle } = usePopover(align);
   const { tier } = trust;
   const shown = [...trust.reasons].sort((a, b) => Number(b.decisive) - Number(a.decisive)).slice(0, 4);
 
   return (
-    <span
-      ref={wrapRef}
-      className="pill-wrap"
-      data-open={open}
-      onPointerEnter={(e) => {
-        if (e.pointerType !== "mouse") return;
-        window.clearTimeout(hoverTimer.current);
-        if (!open) openedByHover.current = true;
-        setOpen(true);
-      }}
-      onPointerLeave={(e) => {
-        if (e.pointerType !== "mouse") return;
-        hoverTimer.current = window.setTimeout(() => setOpen(false), 150);
-      }}
-    >
+    <span ref={wrapRef} className="pill-wrap" data-open={open} data-align={align} {...wrapProps}>
       <button
         type="button"
         className={`pill pill--${tier.key}`}
         aria-expanded={open}
         aria-controls={panelId}
-        onClick={() => {
-          if (openedByHover.current) {
-            openedByHover.current = false; // hover already opened it, so keep it open
-            return;
-          }
-          setOpen((o) => !o);
-        }}
+        onClick={toggle}
       >
         <span aria-hidden="true">{tier.emoji}</span> {tier.label}
         <span className="visually-hidden">: why is {name} {tier.label}?</span>
@@ -101,7 +52,7 @@ export function TrustPill({ trust, name }: { trust: TrustResult; name: string })
           className="pill-pop"
           role="group"
           aria-label={`Why ${name} is ${tier.label}`}
-          style={shift ? { left: shift } : undefined}
+          style={shift ? (align === "left" ? { left: shift } : { right: -shift }) : undefined}
         >
           <strong className="pill-pop__title">
             {tier.emoji} {tier.label}

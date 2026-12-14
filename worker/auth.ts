@@ -1,9 +1,10 @@
 /** Login with Discord, who-am-I, profile and "delete my data". */
 import { Hono } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
+import type { BadgeKey } from "../shared/badges";
 import { GUILD_ID } from "../shared/discord-config";
 import { validateProfile, validateReadIds } from "../shared/validate";
-import { syncRoleBadges } from "./badges";
+import { syncRoleBadges, tryAward } from "./badges";
 import {
   authorizeUrl,
   exchangeCode,
@@ -140,6 +141,10 @@ me.put("/profile", limit(RULES.saveProfile), async (c) => {
     .prepare("UPDATE members SET bio = ?, portfolio_url = ? WHERE id = ?")
     .bind(bio, portfolioUrl || null, row.id)
     .run();
+  const filled: BadgeKey[] = [];
+  if (bio) filled.push("nice-to-meet-you");
+  if (portfolioUrl) filled.push("show-dont-tell");
+  await tryAward(c.env.DB, row.id, filled, { again: c.env.BADGE_TEST_MEMBER_ID === row.id });
   const updated = await c.env.DB
     .prepare("SELECT * FROM members WHERE id = ?")
     .bind(row.id)

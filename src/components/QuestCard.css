@@ -19,7 +19,8 @@
   translate: 0 -3px;
 }
 /* Keep an open trust popover above neighbouring cards. */
-.quest:has(.pill-wrap[data-open="true"]) {
+.quest:has(.pill-wrap[data-open="true"]),
+.quest:has(.badge-wrap[data-open="true"]) {
   z-index: 10;
 }
 
@@ -219,34 +220,13 @@
   gap: var(--sp-3);
 }
 .quest__person-text {
-  flex: 1 1 8rem;
+  flex: 1 1 5.5rem;
   min-width: 0;
 }
-/* Badges sit beside the name, or drop underneath it when there isn't room. */
-.quest__badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+/* The trust pill keeps to the right of the name, and drops below only when there's no room. */
+.quest__person > .pill-wrap {
+  margin-left: auto;
 }
-.quest__badges button {
-  display: grid;
-  place-items: center;
-  width: var(--tap);
-  height: var(--tap);
-  padding: 0;
-  background: none;
-  border: 0;
-  border-radius: 50%;
-  cursor: pointer;
-  transition: transform var(--dur-fast) var(--ease-spring);
-}
-.quest__badges button:hover {
-  transform: scale(1.1) rotate(-6deg);
-}
-
 /* A card that doesn't flip: the "back side" preview on My card. */
 .quest.quest--still {
   rotate: 0deg;

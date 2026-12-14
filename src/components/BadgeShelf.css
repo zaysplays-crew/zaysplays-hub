@@ -36,7 +36,8 @@ button.shelf__slot:hover svg {
   border-color: var(--c-ink);
   background: var(--c-taxi);
 }
-.shelf__slot[data-kind="locked"] svg {
+.shelf__slot[data-kind="locked"] svg,
+.shelf__big[data-kind="locked"] svg {
   filter: grayscale(1);
   opacity: 0.45;
 }
@@ -57,17 +58,37 @@ span.shelf__slot[data-kind="hidden"] {
   font: 800 var(--fs-md) / 1 var(--font-display);
 }
 .shelf__detail {
-  display: grid;
-  gap: var(--sp-1);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
   margin-top: var(--sp-4);
   padding-top: var(--sp-3);
   border-top: 1.5px dashed var(--c-line);
 }
-.shelf__detail small,
+.shelf__big {
+  flex: none;
+  line-height: 0;
+}
+/* Same little lift as the badges in the grid. (The foil badge moves by itself.) */
+.shelf__big > svg {
+  transition: transform var(--dur-fast) var(--ease-spring);
+}
+.shelf__big > svg:hover {
+  transform: scale(1.1) rotate(-6deg);
+}
+.panel p.shelf__about {
+  display: grid;
+  gap: var(--sp-1);
+  min-width: 0;
+  margin: 0;
+}
+.shelf__about small,
 .shelf__legend {
   color: var(--c-ink-muted);
   font-size: var(--fs-sm);
 }
 .panel p.shelf__legend {
   margin-top: var(--sp-3);
+  padding-top: var(--sp-3);
+  border-top: 1.5px dashed var(--c-line);
 }

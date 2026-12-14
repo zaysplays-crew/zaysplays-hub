@@ -178,7 +178,8 @@ export function LiveSessionProvider({ children }: { children: ReactNode }): Reac
       const r = await request<{ member: Member | null }>("/api/me/profile", { method: "PUT", body: input });
       if ("error" in r) return r.error;
       setMe(r.data.member);
-      await loadQuests();
+      // Filling in the card can earn a badge.
+      await Promise.all([loadQuests(), loadNotices()]);
       return null;
     },
     deleteAccount: async () => {

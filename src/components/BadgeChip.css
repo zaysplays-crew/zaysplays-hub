@@ -1,0 +1,105 @@
+.badge-wrap {
+  position: relative;
+  display: inline-flex;
+}
+.badge-chip {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: help;
+  transition: transform var(--dur-fast) var(--ease-spring);
+}
+.badge-chip:hover {
+  transform: scale(1.1) rotate(-6deg);
+}
+.badge-chip svg {
+  max-width: 100%;
+  height: auto;
+}
+.badge-chip .foil {
+  max-width: 100%;
+}
+/* Six badges and "+n" always fit on one line: the columns narrow on small screens. */
+.badge-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, var(--tap)));
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.badge-row > li {
+  min-width: 0;
+}
+.badge-row > li > .badge-wrap {
+  display: flex;
+}
+.badge-row > li > .badge-wrap > .badge-chip {
+  width: 100%;
+  cursor: pointer;
+}
+.badge-chip--more span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 36px;
+  aspect-ratio: 1;
+  border: 2px dashed var(--c-ink);
+  border-radius: 50%;
+  font: 800 var(--fs-sm) / 1 var(--font-display);
+  color: var(--c-ink);
+}
+.badge-more {
+  position: absolute;
+  z-index: 15;
+  top: calc(100% + var(--sp-2));
+  right: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  width: max-content;
+  max-width: calc(var(--tap) * 4 + var(--sp-1) * 3 + var(--sp-2) * 2 + 4px);
+  padding: var(--sp-2);
+  background: var(--c-paper);
+  border: var(--border);
+  border-radius: var(--r-md);
+  box-shadow: 4px 4px 0 var(--c-ink);
+  animation: badge-pop-in var(--dur-base) var(--ease-spring);
+}
+/* Purple, so it can't be mistaken for the dark trust-pill popover. Opens under the badge. */
+.badge-pop {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + var(--sp-2));
+  right: 0;
+  display: grid;
+  gap: var(--sp-1);
+  width: max-content;
+  max-width: min(220px, 70vw);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--tier-og-fg);
+  color: var(--c-on-wall);
+  border-radius: var(--r-md);
+  box-shadow: 4px 4px 0 var(--tier-og-bg);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  text-align: left;
+  animation: badge-pop-in var(--dur-base) var(--ease-spring);
+}
+.badge-pop strong {
+  font: 800 var(--fs-md) / 1.3 var(--font-display);
+}
+.badge-pop em {
+  color: var(--tier-og-bg);
+}
+@keyframes badge-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+}

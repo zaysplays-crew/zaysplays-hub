@@ -3,6 +3,7 @@
  * pills behave. Nothing is saved; refresh and it resets. No Discord or database needed.
  */
 import { useCallback, useMemo, useState, type ReactNode } from "react";
+import type { BadgeKey } from "../../shared/badges";
 import type { Member, NewQuestInput, Notice, Quest } from "../../shared/types";
 import { QUEST_LIFETIME_DAYS } from "../../shared/types";
 import { SessionContext, trustFor, type Session } from "../session/session";
@@ -64,13 +65,12 @@ export function DemoSessionProvider({ children }: { children: ReactNode }): Reac
         },
         ...prev,
       ]);
-      // Like the real site: a first post earns a badge (the demo keeps it in the notifications only).
-      if (!notices.some((n) => n.badge === "first-post")) {
-        setEarned((all) => ({
-          ...all,
-          [me.id]: [{ id: `local-badge-${me.id}`, badge: "first-post", createdAt: new Date(now).toISOString() }],
-        }));
-      }
+      // Like the real site: posting can earn badges (the demo keeps them in the notifications only).
+      const keys: BadgeKey[] = ["first-post", input.kind === "looking" ? "meter-down" : "shutter-up", "early-bird"];
+      const fresh = keys
+        .filter((badge) => !notices.some((n) => n.badge === badge))
+        .map((badge) => ({ id: `local-${badge}-${me.id}`, badge, createdAt: new Date(now).toISOString() }));
+      setEarned((all) => ({ ...all, [me.id]: [...fresh, ...(all[me.id] ?? [])] }));
       return null;
     },
     removeQuest: async (id) => {

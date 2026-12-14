@@ -5,7 +5,7 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router";
-import { BADGES } from "../../shared/badges";
+import { BADGE_KEYS, BADGES } from "../../shared/badges";
 import type { Notice } from "../../shared/types";
 import { useSession } from "../session/session";
 import { BadgeArt } from "./BadgeArt";
@@ -79,37 +79,68 @@ function Confetti(): ReactNode {
 }
 
 function Celebration({
-  notice,
+  notices,
   name,
   onClose,
   onShow,
 }: {
-  notice: Notice;
+  /** One badge gets the big treatment; several share the box as a list. */
+  notices: Notice[];
   name: string;
   onClose: () => void;
   onShow: () => void;
 }): ReactNode {
   const titleId = useId();
-  const badge = BADGES[notice.badge];
   const showRef = useRef<HTMLButtonElement>(null);
+  const [first, ...more] = notices;
   useLayoutEffect(() => {
-    // After the dialog has opened and picked its own first focus.
-    const frame = requestAnimationFrame(() => showRef.current?.focus());
+    // After the dialog has opened and picked its own first focus (the button at the bottom).
+    // A long list should still start at the top, so scroll back there.
+    const frame = requestAnimationFrame(() => {
+      showRef.current?.focus({ preventScroll: true });
+      showRef.current?.closest("dialog")?.scrollTo({ top: 0 });
+    });
     return () => cancelAnimationFrame(frame);
   }, []);
+  if (!first) return null;
+  const single = more.length === 0;
   return (
     <Modal className="celebrate" labelledBy={titleId} onClose={onClose}>
       <Confetti />
       <div className="celebrate__box">
-        <div className="celebrate__badge">
-          <BadgeArt badge={notice.badge} size={132} />
-        </div>
+        {single && (
+          <div className="celebrate__badge">
+            <BadgeArt badge={first.badge} size={132} autoPlay />
+          </div>
+        )}
         <h2 id={titleId}>Congratulations, {name}!</h2>
-        <p>
-          You earned the <strong>{badge.name}</strong> badge {badge.earnedFor}.
-        </p>
-        <p className="celebrate__subtitle">“{badge.subtitle}”</p>
-        <p className="celebrate__hint">See it on the back of your card.</p>
+        {single ? (
+          <>
+            <p>
+              You earned the <strong>{BADGES[first.badge].name}</strong> badge {BADGES[first.badge].earnedFor}.
+            </p>
+            <p className="celebrate__subtitle">“{BADGES[first.badge].subtitle}”</p>
+          </>
+        ) : (
+          <>
+            <p>You earned {notices.length} badges.</p>
+            <ul className="celebrate__list">
+              {notices.map((n) => (
+                <li key={n.id}>
+                  <span className="celebrate__art">
+                    <BadgeArt badge={n.badge} size={64} autoPlay />
+                  </span>
+                  <span className="celebrate__text">
+                    <strong>{BADGES[n.badge].name}</strong>
+                    <em>“{BADGES[n.badge].subtitle}”</em>
+                    <small>{BADGES[n.badge].earnedFor}</small>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        <p className="celebrate__hint">See {single ? "it" : "them"} on the back of your card.</p>
         <div className="celebrate__actions">
           <button ref={showRef} type="button" className="btn btn--taxi" onClick={onShow}>
             Show me on My card <span aria-hidden="true">↻</span>
@@ -144,15 +175,20 @@ export function Notifications(): ReactNode {
   const sorted = [...notices].sort((a, b) =>
     oldestFirst ? a.createdAt.localeCompare(b.createdAt) : b.createdAt.localeCompare(a.createdAt),
   );
-  const unread = notices.filter((n) => !n.readAt).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-  const showing = notices.find((n) => n.id === reopened) ?? unread[0];
+  // Oldest first; badges that arrived together follow the order of the catalogue.
+  const unread = notices
+    .filter((n) => !n.readAt)
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || BADGE_KEYS.indexOf(a.badge) - BADGE_KEYS.indexOf(b.badge));
+  const tapped = notices.find((n) => n.id === reopened);
+  const showing = tapped ? [tapped] : unread;
 
-  const dismiss = (notice: Notice): void => {
+  const dismiss = (shown: Notice[]): void => {
     setReopened(null);
-    if (!notice.readAt) void markRead([notice.id]);
+    const ids = shown.filter((n) => !n.readAt).map((n) => n.id);
+    if (ids.length) void markRead(ids);
   };
-  const showOnCard = (notice: Notice): void => {
-    dismiss(notice);
+  const showOnCard = (shown: Notice[]): void => {
+    dismiss(shown);
     setListOpen(false);
     navigate("/profile", { state: { showCard: true } });
   };
@@ -195,7 +231,7 @@ export function Notifications(): ReactNode {
                       <li key={n.id}>
                         <button type="button" data-unread={!n.readAt} onClick={() => setReopened(n.id)}>
                           <BadgeArt badge={n.badge} size={44} />
-                          <span>
+                          <span className="drawer__text">
                             <strong>New badge: {BADGES[n.badge].name}</strong>
                             <em>{BADGES[n.badge].subtitle}</em>
                             <small>
@@ -211,10 +247,10 @@ export function Notifications(): ReactNode {
               )}
             </Modal>
           )}
-          {showing && (
+          {showing.length > 0 && (
             <Celebration
-              key={showing.id}
-              notice={showing}
+              key={showing.map((n) => n.id).join()}
+              notices={showing}
               name={me.displayName}
               onClose={() => dismiss(showing)}
               onShow={() => showOnCard(showing)}

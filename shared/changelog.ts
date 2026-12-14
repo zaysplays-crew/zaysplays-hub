@@ -48,13 +48,21 @@ export const CHANGE_LABELS: Record<ChangeKind, { label: string; emoji: string }>
 /** Newest first. */
 export const RELEASES: Release[] = [
   {
-    version: "0.5.0",
+    version: "0.5.2",
     date: "2026-12-14",
     title: "Badges, notifications and price tags",
     changes: [
       {
         kind: "new",
-        text: "Badges on the back of your card. The first two: Bug Bounty Hunter for finding a real bug, and Ice Breaker for posting your first quest.",
+        text: "Badges on the back of your card. Earn them for posting, filling in your card or finding a real bug, plus a shiny gold Early Bird for posting during early access. Hover or tap one to see its name.",
+      },
+      {
+        kind: "new",
+        text: "Your first six badges sit on your card, with a “+” button for the rest. Badges you'd already earned are waiting for you.",
+      },
+      {
+        kind: "improved",
+        text: "Your trust pill now sits beside your name on the back of the card.",
       },
       {
         kind: "new",
@@ -62,7 +70,7 @@ export const RELEASES: Release[] = [
       },
       {
         kind: "new",
-        text: "A Badge Shelf on “My card” shows what you've earned and what's still to collect.",
+        text: "A Badge Shelf on “My card” shows what you've earned and what's still to collect. Pick a badge to see it up close.",
       },
       {
         kind: "new",

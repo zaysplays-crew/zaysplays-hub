@@ -3,13 +3,12 @@
  * Used by the flip card on the board and by the live preview on "My card".
  */
 import type { ReactNode } from "react";
-import { BADGES } from "../../shared/badges";
 import { TRUST_ROLES } from "../../shared/discord-config";
 import { formatDuration, type TrustResult } from "../../shared/trust";
 import type { Member } from "../../shared/types";
 import { useSession } from "../session/session";
 import { Avatar } from "./Avatar";
-import { BadgeArt } from "./BadgeArt";
+import { BadgeRow } from "./BadgeRow";
 import { useConfirm } from "./ConfirmDialog";
 import { useToast } from "./Toast";
 import { TrustPill } from "./TrustPill";
@@ -36,7 +35,6 @@ export function CardBack({ author, trust }: { author: Member; trust: TrustResult
   const isMine = me?.id === author.id;
   const toast = useToast();
   const confirm = useConfirm();
-  const badges = author.badges ?? [];
 
   /**
    * Portfolio links are written by members, so we always show the full address and ask first.
@@ -69,24 +67,9 @@ export function CardBack({ author, trust }: { author: Member; trust: TrustResult
           <h3 className="quest__person-name">{author.displayName}</h3>
           <p className="quest__handle">@{author.handle}</p>
         </div>
-        {badges.length > 0 && (
-          <ul className="quest__badges" aria-label="Badges">
-            {badges.map((key) => (
-              <li key={key}>
-                <button
-                  type="button"
-                  aria-label={`${BADGES[key].name} badge`}
-                  title={BADGES[key].name}
-                  onClick={() => toast(BADGES[key].name, { detail: BADGES[key].subtitle })}
-                >
-                  <BadgeArt badge={key} size={38} />
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
+        <TrustPill trust={trust} name={author.displayName} align="right" />
       </div>
-      <TrustPill trust={trust} name={author.displayName} />
+      <BadgeRow badges={author.badges ?? []} />
       <p className="quest__bio">{author.bio || "No bio yet."}</p>
       <dl className="quest__stats">
         <div>

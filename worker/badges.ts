@@ -1,5 +1,9 @@
 /** Giving (and taking back) badges, and the notice that goes with a new one. */
 import { BADGE_KEYS, BADGES, type BadgeKey } from "../shared/badges";
+import { CURRENT_VERSION } from "../shared/changelog";
+
+/** Versions 0.x are early access (see shared/changelog.ts); 1.0.0 is the launch. */
+export const EARLY_ACCESS = CURRENT_VERSION.startsWith("0.");
 
 /**
  * Adds the badge if the member doesn't have it, with one notice the first time only.
@@ -53,5 +57,19 @@ export async function syncRoleBadges(db: D1Database, memberId: string, roleIds: 
         .bind(key, memberId)
         .run();
     }
+  }
+}
+
+/** For badges earned by doing something. A badge hiccup must never fail the thing itself. */
+export async function tryAward(
+  db: D1Database,
+  memberId: string,
+  keys: BadgeKey[],
+  options: { again?: boolean } = {},
+): Promise<void> {
+  try {
+    for (const key of keys) await awardBadge(db, memberId, key, options);
+  } catch (err) {
+    console.error("badge award failed:", err instanceof Error ? err.message : "unknown");
   }
 }

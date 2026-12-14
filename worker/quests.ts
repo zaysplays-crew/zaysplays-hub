@@ -1,9 +1,10 @@
 /** The board itself. Every route re-checks the gate on the server. */
+import type { BadgeKey } from "../shared/badges";
 import { Hono, type Context } from "hono";
 import { LIMITS, QUEST_LIFETIME_DAYS } from "../shared/types";
 import { isStaff } from "../shared/trust";
 import { validateNewQuest } from "../shared/validate";
-import { awardBadge } from "./badges";
+import { EARLY_ACCESS, tryAward } from "./badges";
 import { toMember, toQuest, trustOfRow, type MemberRow, type QuestRow } from "./db";
 import { moderateQuest } from "./moderation";
 import { limit, RULES } from "./ratelimit";
@@ -100,12 +101,9 @@ quests.post("/", limit(RULES.postQuest), async (c) => {
         row.created_at, row.expires_at,
       ),
   ]);
-  try {
-    await awardBadge(c.env.DB, g.row.id, "first-post", { again: c.env.BADGE_TEST_MEMBER_ID === g.row.id });
-  } catch (err) {
-    // The quest is already up; a badge hiccup mustn't turn that into an error.
-    console.error("badge award failed:", err instanceof Error ? err.message : "unknown");
-  }
+  const badges: BadgeKey[] = ["first-post", q.kind === "looking" ? "meter-down" : "shutter-up"];
+  if (EARLY_ACCESS) badges.push("early-bird");
+  await tryAward(c.env.DB, g.row.id, badges, { again: c.env.BADGE_TEST_MEMBER_ID === g.row.id });
   return c.json({ quest: toQuest(row) }, 201);
 });
 
