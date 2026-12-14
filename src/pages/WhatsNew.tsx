@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { CHANGE_LABELS, RELEASES, type ChangeKind, type Release } from "../../shared/changelog";
+import { BadgeArt } from "../components/BadgeArt";
 import "./whats-new.css";
 
 const KIND_ORDER: ChangeKind[] = ["new", "improved", "fixed"];
@@ -12,42 +13,76 @@ function formatDate(iso: string): string {
   });
 }
 
+/** The newest release is open. Older ones are folded up until tapped. */
 function ReleaseCard({ release, latest }: { release: Release; latest: boolean }): ReactNode {
   const earlyAccess = release.version.startsWith("0.");
+  const head = (
+    <>
+      <h2 id={`v-${release.version}`} className="release__version">
+        <span className="release__v" aria-hidden="true">v</span>
+        {release.version}
+      </h2>
+      <span className="release__badges">
+        {latest && <span className="release__badge release__badge--latest">Latest</span>}
+        {earlyAccess && <span className="release__badge">Early access</span>}
+      </span>
+      <time className="release__date" dateTime={release.date}>
+        {formatDate(release.date)}
+      </time>
+    </>
+  );
+  const groups = KIND_ORDER.map((kind) => {
+    const items = release.changes.filter((c) => c.kind === kind);
+    if (items.length === 0) return null;
+    const { label, emoji } = CHANGE_LABELS[kind];
+    return (
+      <section key={kind} className="release__group" data-kind={kind}>
+        <h3>
+          <span aria-hidden="true">{emoji}</span> {label}
+        </h3>
+        <ul>
+          {items.map((c) => (
+            <li key={c.text}>
+              {c.text}
+              {c.thanks && (
+                <>
+                  {" "}
+                  Thanks to{" "}
+                  <span className="release__credit">
+                    <BadgeArt badge="bug-bounty" size={20} />
+                    <strong>{c.thanks.name}</strong>
+                    <span className="release__handle">@{c.thanks.handle}</span>
+                  </span>{" "}
+                  for spotting this.
+                </>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  });
   return (
     <li>
       <article className="release panel" data-latest={latest} aria-labelledby={`v-${release.version}`}>
-        <header className="release__head">
-          <h2 id={`v-${release.version}`} className="release__version">
-            <span className="release__v" aria-hidden="true">v</span>
-            {release.version}
-          </h2>
-          <div className="release__badges">
-            {latest && <span className="release__badge release__badge--latest">Latest</span>}
-            {earlyAccess && <span className="release__badge">Early access</span>}
-          </div>
-          <time className="release__date" dateTime={release.date}>
-            {formatDate(release.date)}
-          </time>
-        </header>
-        <p className="release__title">{release.title}</p>
-        {KIND_ORDER.map((kind) => {
-          const items = release.changes.filter((c) => c.kind === kind);
-          if (items.length === 0) return null;
-          const { label, emoji } = CHANGE_LABELS[kind];
-          return (
-            <section key={kind} className="release__group" data-kind={kind}>
-              <h3>
-                <span aria-hidden="true">{emoji}</span> {label}
-              </h3>
-              <ul>
-                {items.map((c) => (
-                  <li key={c.text}>{c.text}</li>
-                ))}
-              </ul>
-            </section>
-          );
-        })}
+        {latest ? (
+          <>
+            <header className="release__head">{head}</header>
+            <p className="release__title">{release.title}</p>
+            {groups}
+          </>
+        ) : (
+          <details className="release__fold">
+            <summary className="release__head">
+              {head}
+              <svg className="release__chevron" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+              <span className="release__title">{release.title}</span>
+            </summary>
+            <div className="release__body">{groups}</div>
+          </details>
+        )}
       </article>
     </li>
   );

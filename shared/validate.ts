@@ -26,6 +26,9 @@ function clean(value: unknown): string {
     : "";
 }
 
+/** Line breaks are kept, but a run of empty lines shrinks to one, so no card gets stretched. */
+const paragraphs = (text: string): string => text.replace(/\n(?:[^\S\n]*\n){2,}/g, "\n\n");
+
 const tidyTag = (t: string): string =>
   clean(t).toLowerCase().replace(/^#+/, "").replace(/\s+/g, " ").trim();
 
@@ -91,7 +94,7 @@ export function validateNewQuest(input: unknown): Result<NewQuestInput> {
   if (title.length > LIMITS.title)
     return { ok: false, error: `Title can be at most ${LIMITS.title} characters.` };
 
-  const details = clean(input["details"]);
+  const details = paragraphs(clean(input["details"]));
   if (!details) return { ok: false, error: "Add some details." };
   if (details.length > LIMITS.details)
     return { ok: false, error: `Details can be at most ${LIMITS.details} characters.` };
@@ -167,7 +170,7 @@ export function cleanPortfolioUrl(raw: string): string | null {
 
 export function validateProfile(input: unknown): Result<ProfileInput> {
   if (!isRecord(input)) return { ok: false, error: "Send the profile as JSON." };
-  const bio = clean(input["bio"]);
+  const bio = paragraphs(clean(input["bio"]));
   if (bio.length > LIMITS.bio)
     return { ok: false, error: `Bio can be at most ${LIMITS.bio} characters.` };
   const problem = scanFields([{ label: "bio", text: bio }]);

@@ -5,6 +5,7 @@ import { formatRupees } from "../../shared/price";
 import type { TrustResult } from "../../shared/trust";
 import { useSession } from "../session/session";
 import { CardBack } from "./CardBack";
+import { levelCards } from "./levelCards";
 import { Avatar } from "./Avatar";
 import { TrustPill } from "./TrustPill";
 import "./QuestCard.css";
@@ -63,7 +64,7 @@ export function QuestCard({
   /** Mark it as pinned (the board does this on "All quests"). */
   pinned?: boolean;
 }): ReactNode {
-  const { mode, me } = useSession();
+  const { mode, me, noteFlip } = useSession();
   const demo = mode === "demo";
   const isMine = me?.id === author.id;
   const [flipped, setFlipped] = useState(false);
@@ -95,6 +96,7 @@ export function QuestCard({
 
   const flip = (toBack: boolean): void => {
     setFlipped(toBack);
+    if (toBack) noteFlip();
     // Move focus to the button on the newly visible side.
     requestAnimationFrame(() => (toBack ? toFrontBtn : toBackBtn).current?.focus());
   };
@@ -134,7 +136,12 @@ export function QuestCard({
               className="quest__more"
               aria-expanded={expanded}
               aria-controls={detailsId}
-              onClick={() => setExpanded((open) => !open)}
+              onClick={(e) => {
+                // Hold the neighbours at their height first, so only this card grows.
+                const grid = e.currentTarget.closest<HTMLElement>(".board-grid");
+                if (!expanded && grid) levelCards(grid);
+                setExpanded(!expanded);
+              }}
             >
               {expanded ? "Show less" : "Read more"} <svg className="quest__more-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
                 <path d="m6 9 6 6 6-6" />

@@ -122,3 +122,12 @@ describe("portfolio links and profile", () => {
     expect(validateProfile({ bio: "", portfolioUrl: "" }).ok).toBe(true);
   });
 });
+
+describe("line breaks", () => {
+  it("keeps them, shrinking a run of empty lines to one", () => {
+    const quest = validateNewQuest({ ...good, details: "One\r\nTwo\n\n\n  \n\nThree" });
+    expect(quest.ok && quest.value.details).toBe("One\nTwo\n\nThree");
+    const profile = validateProfile({ bio: "Hi\n\n\n\nthere", portfolioUrl: "" });
+    expect(profile.ok && profile.value.bio).toBe("Hi\n\nthere");
+  });
+});

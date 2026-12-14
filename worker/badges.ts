@@ -73,3 +73,17 @@ export async function tryAward(
     console.error("badge award failed:", err instanceof Error ? err.message : "unknown");
   }
 }
+
+/**
+ * Tallies one turned card (only the number, never whose card) and gives the secret badge once the
+ * goal is reached. Returns whether the member now has enough.
+ */
+export async function countFlip(db: D1Database, memberId: string, goal: number): Promise<boolean> {
+  const row = await db
+    .prepare("UPDATE members SET card_flips = MIN(card_flips + 1, ?) WHERE id = ? RETURNING card_flips")
+    .bind(goal, memberId)
+    .first<{ card_flips: number }>();
+  if (!row || row.card_flips < goal) return false;
+  await tryAward(db, memberId, ["double-take"]);
+  return true;
+}

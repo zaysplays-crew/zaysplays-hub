@@ -3,12 +3,24 @@
  * they never change trust pills or what anyone is allowed to do (that's shared/trust.ts).
  */
 import { BADGE_ROLE_IDS } from "./discord-config";
+import type { NewQuestInput } from "./types";
 
 export type BadgeKey =
   | "bug-bounty"
   | "first-post"
   | "meter-down"
   | "shutter-up"
+  | "both-sides"
+  | "cutting-chai"
+  | "regular-customer"
+  | "price-tag"
+  | "front-page"
+  | "local-express"
+  | "pyjama-shift"
+  | "l-plate"
+  | "half-century"
+  | "bright-idea"
+  | "double-take"
   | "nice-to-meet-you"
   | "show-dont-tell"
   | "early-bird";
@@ -56,6 +68,75 @@ export const BADGES: Record<BadgeKey, BadgeInfo> = {
     howTo: "Post a “Hiring / needs help” quest.",
     earnedFor: "for your first “Hiring” quest",
   },
+  "both-sides": {
+    name: "Both Sides of the Counter",
+    subtitle: "Gives work, takes work.",
+    howTo: "Post both a “Looking for work” and a “Hiring” quest.",
+    earnedFor: "for posting both kinds of quest",
+  },
+  "cutting-chai": {
+    name: "Cutting Chai",
+    subtitle: "Ek aur cutting, last wali. Pakka.",
+    howTo: "Post quests on 5 different days.",
+    earnedFor: "for posting quests on 5 different days",
+  },
+  "regular-customer": {
+    name: "Regular Customer",
+    subtitle: "Naam likhne ki zaroorat nahi.",
+    howTo: "Post quests on 10 different days.",
+    earnedFor: "for posting quests on 10 different days",
+  },
+  "price-tag": {
+    name: "Price Tag",
+    subtitle: "Dedh sau rupiya dega",
+    howTo: "Post a quest with a price.",
+    earnedFor: "for putting a price on a quest",
+  },
+  "front-page": {
+    name: "Front Page",
+    subtitle: "Pinned for all to see.",
+    howTo: "Get one of your quests pinned by Crew.",
+    earnedFor: "for having a quest pinned",
+  },
+  // The key is older than the name; it stays so stored badges keep working.
+  "local-express": {
+    name: "Local Train",
+    subtitle: "Agla station: Aapka Sheher.",
+    howTo: "Post a quest with a city.",
+    earnedFor: "for posting a quest with a city",
+  },
+  "pyjama-shift": {
+    name: "Pyjama Shift",
+    subtitle: "Dress code: comfortable.",
+    howTo: "Post a remote quest.",
+    earnedFor: "for posting a remote quest",
+  },
+  "l-plate": {
+    name: "Learner's Licence",
+    subtitle: "Har legend kabhi intern tha.",
+    howTo: "Post a “Looking for work” quest for an internship.",
+    earnedFor: "for looking for an internship",
+  },
+  "half-century": {
+    name: "Half Century",
+    subtitle: "Raise the bat.",
+    howTo: "Reach Arcane level 50.",
+    earnedFor: "for reaching level 50",
+  },
+  // To be given by a Discord role: add its roleId once the role exists.
+  "bright-idea": {
+    name: "Bright Idea",
+    subtitle: "You said it, we built it.",
+    howTo: "Have one of your suggestions built.",
+    earnedFor: "for an idea that got built",
+  },
+  "double-take": {
+    name: "Double Take",
+    subtitle: "You had to check again.",
+    howTo: "Turn cards over 50 times.",
+    earnedFor: "for turning cards over 50 times",
+    hidden: true,
+  },
   "nice-to-meet-you": {
     name: "Nice to Meet You",
     subtitle: "Now they know you.",
@@ -69,7 +150,7 @@ export const BADGES: Record<BadgeKey, BadgeInfo> = {
     earnedFor: "for adding a portfolio link",
   },
   "early-bird": {
-    name: "Early Bird",
+    name: "Early Bird (Foil)",
     subtitle: "Here before the crowd.",
     howTo: "Post a quest during early access.",
     earnedFor: "for posting a quest during early access",
@@ -81,6 +162,42 @@ export const BADGE_KEYS = Object.keys(BADGES) as BadgeKey[];
 
 export function isBadgeKey(value: unknown): value is BadgeKey {
   return typeof value === "string" && Object.hasOwn(BADGES, value);
+}
+
+/** Posting badges count days, not quests, so deleting and reposting can't rack them up. */
+export const CHAI_DAYS = 5;
+export const REGULAR_DAYS = 10;
+
+export const HALF_CENTURY_LEVEL = 50;
+/** How many times cards have to be turned over for the secret Double Take badge. */
+export const DOUBLE_TAKE_FLIPS = 50;
+
+/** The calendar day in India (UTC+5:30), as YYYY-MM-DD. */
+export function countingDay(now: Date): string {
+  return new Date(now.getTime() + 330 * 60_000).toISOString().slice(0, 10);
+}
+
+/** The badges one new quest earns, given what its author already holds. */
+export function badgesForPost(
+  quest: Pick<NewQuestInput, "kind" | "workMode" | "engagement" | "location" | "price">,
+  held: BadgeKey[],
+  earlyAccess: boolean,
+  /** Different days this author has posted on, today included. */
+  daysPosted: number,
+): BadgeKey[] {
+  const keys: BadgeKey[] = ["first-post", quest.kind === "looking" ? "meter-down" : "shutter-up"];
+  // Old quests are deleted, so the two badges above are the proof someone has posted both kinds.
+  const have = new Set([...held, ...keys]);
+  if (have.has("meter-down") && have.has("shutter-up")) keys.push("both-sides");
+  if (daysPosted >= CHAI_DAYS) keys.push("cutting-chai");
+  if (daysPosted >= REGULAR_DAYS) keys.push("regular-customer");
+  if (quest.price) keys.push("price-tag");
+  if (quest.location) keys.push("local-express");
+  if (quest.workMode === "Remote") keys.push("pyjama-shift");
+  // Only for the person looking: offering an internship doesn't count.
+  if (quest.kind === "looking" && quest.engagement === "Internship") keys.push("l-plate");
+  if (earlyAccess) keys.push("early-bird");
+  return keys;
 }
 
 /** How many places the shelf on My card has. Places without a badge yet show as locked. */
@@ -100,7 +217,9 @@ export function badgeShelf(earned: BadgeKey[]): ShelfSlot[] {
   const locked = rest.filter((k) => !BADGES[k].hidden);
   const secret = rest.length - locked.length;
   const empty = Math.max(0, BADGE_SLOTS - mine.length - locked.length - secret);
-  const hidden = secret + Math.min(HIDDEN_SLOTS, empty);
+  // A hidden badge already earned uses up one of the hidden places, so the total doesn't grow.
+  const found = mine.filter((k) => BADGES[k].hidden).length;
+  const hidden = Math.min(secret + empty, Math.max(secret, HIDDEN_SLOTS - found));
   return [
     ...mine.map((key): ShelfSlot => ({ kind: "earned", key })),
     ...locked.map((key): ShelfSlot => ({ kind: "locked", key })),

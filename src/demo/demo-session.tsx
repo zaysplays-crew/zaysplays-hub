@@ -2,8 +2,8 @@
  * Demo session (`npm run dev:demo`): pretend to be any fake member to see how the gate and
  * pills behave. Nothing is saved; refresh and it resets. No Discord or database needed.
  */
-import { useCallback, useMemo, useState, type ReactNode } from "react";
-import type { BadgeKey } from "../../shared/badges";
+import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
+import { badgesForPost, DOUBLE_TAKE_FLIPS, type BadgeKey } from "../../shared/badges";
 import type { Member, NewQuestInput, Notice, Quest } from "../../shared/types";
 import { QUEST_LIFETIME_DAYS } from "../../shared/types";
 import { SessionContext, trustFor, type Session } from "../session/session";
@@ -37,6 +37,21 @@ export function DemoSessionProvider({ children }: { children: ReactNode }): Reac
         })),
       ].map((n) => (read.includes(n.id) ? { ...n, readAt: n.readAt ?? n.createdAt } : n))
     : [];
+  /** Like the real site, badges can be earned (the demo keeps them in the notifications only). */
+  const award = (memberId: string, keys: BadgeKey[]): void => {
+    setEarned((all) => {
+      const mine = all[memberId] ?? [];
+      const have = [...(memberById(memberId)?.badges ?? []), ...mine.map((n) => n.badge)];
+      const createdAt = new Date().toISOString();
+      const fresh = keys
+        .filter((badge) => !have.includes(badge))
+        .map((badge) => ({ id: `local-${badge}-${memberId}`, badge, createdAt }));
+      return { ...all, [memberId]: [...fresh, ...mine] };
+    });
+  };
+
+  const flips = useRef<Record<string, number>>({});
+
   const value: Session = {
     mode: "demo",
     loading: false,
@@ -52,6 +67,12 @@ export function DemoSessionProvider({ children }: { children: ReactNode }): Reac
     syncWithDiscord: () => {},
     notices,
     markRead: async (ids) => setRead((prev) => [...prev, ...ids]),
+    noteFlip: () => {
+      if (!me) return;
+      const turned = (flips.current[me.id] ?? 0) + 1;
+      flips.current[me.id] = turned;
+      if (turned >= DOUBLE_TAKE_FLIPS) award(me.id, ["double-take"]);
+    },
     addQuest: async (input: NewQuestInput) => {
       if (!me) return "Log in first.";
       const now = Date.now();
@@ -65,12 +86,9 @@ export function DemoSessionProvider({ children }: { children: ReactNode }): Reac
         },
         ...prev,
       ]);
-      // Like the real site: posting can earn badges (the demo keeps them in the notifications only).
-      const keys: BadgeKey[] = ["first-post", input.kind === "looking" ? "meter-down" : "shutter-up", "early-bird"];
-      const fresh = keys
-        .filter((badge) => !notices.some((n) => n.badge === badge))
-        .map((badge) => ({ id: `local-${badge}-${me.id}`, badge, createdAt: new Date(now).toISOString() }));
-      setEarned((all) => ({ ...all, [me.id]: [...fresh, ...(all[me.id] ?? [])] }));
+      // The demo forgets on refresh, so each quest of yours stands in for a day of posting.
+      const days = quests.filter((q) => q.authorId === me.id).length + 1;
+      award(me.id, badgesForPost(input, notices.map((n) => n.badge), true, days));
       return null;
     },
     removeQuest: async (id) => {
@@ -80,6 +98,8 @@ export function DemoSessionProvider({ children }: { children: ReactNode }): Reac
     setPinned: async (id, pinned) => {
       const pinnedAt = pinned ? new Date().toISOString() : undefined;
       setQuests((prev) => prev.map((q) => (q.id === id ? { ...q, pinnedAt } : q)));
+      const author = quests.find((q) => q.id === id)?.authorId;
+      if (pinned && author) award(author, ["front-page"]);
       return null;
     },
     saveProfile: async () => "Profiles can't be saved in the demo.",

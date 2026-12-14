@@ -82,6 +82,9 @@ span.shelf__slot[data-kind="hidden"] {
   min-width: 0;
   margin: 0;
 }
+.shelf__about span {
+  font-size: var(--fs-sm);
+}
 .shelf__about small,
 .shelf__legend {
   color: var(--c-ink-muted);

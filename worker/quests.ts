@@ -1,5 +1,5 @@
 /** The board itself. Every route re-checks the gate on the server. */
-import type { BadgeKey } from "../shared/badges";
+import { badgesForPost, countingDay, REGULAR_DAYS } from "../shared/badges";
 import { Hono, type Context } from "hono";
 import { LIMITS, QUEST_LIFETIME_DAYS } from "../shared/types";
 import { isStaff } from "../shared/trust";
@@ -84,6 +84,8 @@ quests.post("/", limit(RULES.postQuest), async (c) => {
     expires_at: new Date(now.getTime() + QUEST_LIFETIME_DAYS * 86_400_000).toISOString(),
     pinned_at: null,
   };
+  const today = countingDay(now);
+  const daysPosted = g.row.days_posted + (g.row.last_posted_day === today ? 0 : 1);
   await c.env.DB.batch([
     // Tidy up cards that expired more than a week ago.
     c.env.DB
@@ -100,10 +102,19 @@ quests.post("/", limit(RULES.postQuest), async (c) => {
         row.engagement, row.work_mode, row.location, row.price_amount, row.price_unit,
         row.created_at, row.expires_at,
       ),
+    // One a day at most. The WHERE stops two posts sent at once counting twice.
+    c.env.DB
+      .prepare(
+        `UPDATE members SET days_posted = days_posted + 1, last_posted_day = ?
+         WHERE id = ? AND last_posted_day IS NOT ?`,
+      )
+      .bind(today, g.row.id, today),
   ]);
-  const badges: BadgeKey[] = ["first-post", q.kind === "looking" ? "meter-down" : "shutter-up"];
-  if (EARLY_ACCESS) badges.push("early-bird");
-  await tryAward(c.env.DB, g.row.id, badges, { again: c.env.BADGE_TEST_MEMBER_ID === g.row.id });
+  // In test mode every post re-pops its badges, so the day counts are treated as reached.
+  const testing = c.env.BADGE_TEST_MEMBER_ID === g.row.id;
+  const held = toMember(g.row).badges ?? [];
+  const badges = badgesForPost(q, held, EARLY_ACCESS, testing ? REGULAR_DAYS : daysPosted);
+  await tryAward(c.env.DB, g.row.id, badges, { again: testing });
   return c.json({ quest: toQuest(row) }, 201);
 });
 
@@ -135,14 +146,18 @@ quests.put("/:id/pin", limit(RULES.pinQuest), async (c) => {
   const id = c.req.param("id");
   const now = new Date().toISOString();
   const target = await c.env.DB
-    .prepare("SELECT id FROM quests WHERE id = ? AND expires_at > ?")
+    .prepare("SELECT author_id FROM quests WHERE id = ? AND expires_at > ?")
     .bind(id, now)
-    .first<{ id: string }>();
+    .first<{ author_id: string }>();
   if (!target) return c.json({ error: "That quest is already gone." }, 404);
 
   await c.env.DB
     .prepare("UPDATE quests SET pinned_at = ? WHERE id = ?")
     .bind(body.pinned ? now : null, id)
     .run();
+  if (body.pinned) {
+    const again = c.env.BADGE_TEST_MEMBER_ID === target.author_id;
+    await tryAward(c.env.DB, target.author_id, ["front-page"], { again });
+  }
   return c.json({ ok: true });
 });

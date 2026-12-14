@@ -11,6 +11,7 @@ import {
 import { boardOrder, cityOptions, matchesLocation, matchesSearch } from "../../shared/board-filter";
 import { isStaff, TIER_ORDER, TIERS, type TierKey } from "../../shared/trust";
 import { useConfirm } from "../components/ConfirmDialog";
+import { useLevelledGrid } from "../components/levelCards";
 import { useToast } from "../components/Toast";
 import { Gate } from "../components/Gate";
 import { QuestCard } from "../components/QuestCard";
@@ -101,6 +102,7 @@ function BoardInner(): ReactNode {
       .filter((r) => matchesSearch(r.quest, r.author, query))
       .sort((a, b) => order(a.quest, b.quest));
   }, [quests, memberById, trustOf, kind, query, minTier, engagement, where, mineOnly, me?.id]);
+  const gridRef = useLevelledGrid(rows.map((r) => `${r.quest.id}${r.quest.pinnedAt ?? ""}`).join());
   /** "My quests" is on and I simply haven't posted, as opposed to other filters hiding my cards. */
   const nothingOfMine = mineOnly && !quests.some((q) => q.authorId === me?.id);
 
@@ -255,7 +257,7 @@ function BoardInner(): ReactNode {
           )}
         </div>
       ) : (
-        <div className="board-grid">
+        <div className="board-grid" ref={gridRef}>
           {rows.map((r) => (
             <QuestCard
               key={r.quest.id}

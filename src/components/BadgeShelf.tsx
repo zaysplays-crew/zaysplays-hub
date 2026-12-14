@@ -11,6 +11,9 @@ import "./BadgeShelf.css";
 const formatDay = (iso: string): string =>
   new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
+/** "for adding a bio" → "For adding a bio." */
+const sentence = (text: string): string => `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
+
 export function BadgeShelf(): ReactNode {
   const { me, notices } = useSession();
   const [picked, setPicked] = useState<BadgeKey | null>(null);
@@ -67,12 +70,9 @@ export function BadgeShelf(): ReactNode {
           <p className="shelf__about" aria-live="polite">
             <strong>{BADGES[shown].name}</strong>
             <em>{BADGES[shown].subtitle}</em>
+            <span>{shownEarned ? sentence(BADGES[shown].earnedFor) : BADGES[shown].howTo}</span>
             <small>
-              {shownEarned
-                ? earnedOn
-                  ? `Earned ${formatDay(earnedOn)}`
-                  : "Earned"
-                : `Not earned yet. ${BADGES[shown].howTo}`}
+              {shownEarned ? (earnedOn ? `Earned ${formatDay(earnedOn)}` : "Earned") : "Not earned yet"}
             </small>
           </p>
         </div>

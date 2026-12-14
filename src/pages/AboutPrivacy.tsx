@@ -24,7 +24,7 @@ export function AboutPrivacy(): ReactNode {
       <h1>Questions &amp; privacy</h1>
       <p className="faq__lede">
         Short answers to what people ask most, and a plain-English account of what we do with your
-        information. Last updated 12 December 2026.
+        information. Last updated 15 December 2026.
       </p>
       <p>
         <Link className="btn" to={TRUST_FAQ_PATH}>
@@ -113,7 +113,8 @@ export function AboutPrivacy(): ReactNode {
           </li>
           <li>
             <strong>Badges and notifications:</strong> which badges you've earned, when we told you,
-            and whether you've read it. A role badge follows your Discord role.
+            and whether you've read it. A role badge follows your Discord role. For the posting
+            badges we also count how many different days you've posted on.
           </li>
           <li>
             <strong>A login cookie:</strong> it keeps you logged in for 7 days. We store only a

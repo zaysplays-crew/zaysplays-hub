@@ -66,6 +66,11 @@ export function LiveSessionProvider({ children }: { children: ReactNode }): Reac
     setAuthors(r.data.members);
   }, [request]);
 
+  const loadMe = useCallback(async (): Promise<void> => {
+    const r = await request<{ member: Member | null }>("/api/me");
+    if ("data" in r) setMe(r.data.member);
+  }, [request]);
+
   const loadNotices = useCallback(async (): Promise<void> => {
     const r = await request<{ notifications: Notice[] }>("/api/me/notifications");
     if ("data" in r) setNotices(r.data.notifications);
@@ -150,16 +155,18 @@ export function LiveSessionProvider({ children }: { children: ReactNode }): Reac
       setQuestsLoaded(false);
       setNotices([]);
     },
+    noteFlip: () => {
+      if (!me || !canView || me.badges?.includes("double-take")) return;
+      // Quietly: a missed count is no reason to interrupt anyone.
+      void api<{ earned: boolean }>("/api/me/flips", { method: "POST" }).then((r) => {
+        if ("data" in r && r.data.earned) void Promise.all([loadMe(), loadNotices()]);
+      });
+    },
     addQuest: async (input: NewQuestInput) => {
       const r = await request<{ quest: Quest }>("/api/quests", { method: "POST", body: input });
       if ("error" in r) return r.error;
-      // A first post earns a badge, so refresh me and the notifications along with the board.
-      const [, mine] = await Promise.all([
-        loadQuests(),
-        request<{ member: Member | null }>("/api/me"),
-        loadNotices(),
-      ]);
-      if ("data" in mine) setMe(mine.data.member);
+      // Posting can earn badges, so refresh me and the notifications along with the board.
+      await Promise.all([loadQuests(), loadMe(), loadNotices()]);
       return null;
     },
     removeQuest: async (id) => {
@@ -171,7 +178,8 @@ export function LiveSessionProvider({ children }: { children: ReactNode }): Reac
     setPinned: async (id, pinned) => {
       const r = await request(`/api/quests/${encodeURIComponent(id)}/pin`, { method: "PUT", body: { pinned } });
       if ("error" in r) return r.error;
-      await loadQuests();
+      // Crew pinning their own quest earns a badge straight away.
+      await Promise.all([loadQuests(), loadMe(), loadNotices()]);
       return null;
     },
     saveProfile: async (input: ProfileInput) => {

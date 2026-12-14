@@ -16,6 +16,11 @@ export interface MemberRow {
   role_keys: string;
   level: number;
   badges: string;
+  /** Different days this member has posted on (India time), and the last one counted. */
+  days_posted: number;
+  last_posted_day: string | null;
+  /** Times this member has turned a card over, up to the Double Take goal. Only the number. */
+  card_flips: number;
   account_created_at: string;
   joined_server_at: string;
   last_login_at: string;

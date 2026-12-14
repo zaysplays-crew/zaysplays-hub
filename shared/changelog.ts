@@ -28,6 +28,8 @@ export type ChangeKind = "new" | "improved" | "fixed";
 export interface Change {
   kind: ChangeKind;
   text: string;
+  /** A member who reported it, shown as "Thanks to ___ for spotting this." */
+  thanks?: { name: string; handle: string };
 }
 
 export interface Release {
@@ -48,13 +50,17 @@ export const CHANGE_LABELS: Record<ChangeKind, { label: string; emoji: string }>
 /** Newest first. */
 export const RELEASES: Release[] = [
   {
-    version: "0.5.2",
-    date: "2026-12-14",
+    version: "0.5.3",
+    date: "2026-12-15",
     title: "Badges, notifications and price tags",
     changes: [
       {
         kind: "new",
-        text: "Badges on the back of your card. Earn them for posting, filling in your card or finding a real bug, plus a shiny gold Early Bird for posting during early access. Hover or tap one to see its name.",
+        text: "Badges on the back of your card. Earn them for posting, filling in your card or finding a real bug, plus the shiny gold Early Bird (Foil) for posting during early access. Hover or tap one to see its name.",
+      },
+      {
+        kind: "new",
+        text: "Ten more badges to collect: Cutting Chai, Regular Customer, Both Sides of the Counter, Price Tag, Front Page, Local Train, Pyjama Shift, Learner's Licence, Half Century and Bright Idea. And one secret one.",
       },
       {
         kind: "new",
@@ -70,7 +76,7 @@ export const RELEASES: Release[] = [
       },
       {
         kind: "new",
-        text: "A Badge Shelf on “My card” shows what you've earned and what's still to collect. Pick a badge to see it up close.",
+        text: "A Badge Shelf on “My card” shows what you've earned and what's still to collect. Pick a badge to see it up close, and what it takes to earn it.",
       },
       {
         kind: "new",
@@ -105,8 +111,23 @@ export const RELEASES: Release[] = [
         text: "A pulsing dot on “What's New?” tells you when there's something you haven't seen.",
       },
       {
+        kind: "improved",
+        text: "Older versions on this page are folded up. Tap one to open it.",
+      },
+      {
+        kind: "fixed",
+        text: "“Read more” now opens only the card you tap, not the ones beside it.",
+        thanks: { name: "kinki", handle: "jain_n_tonic" },
+      },
+      {
+        kind: "fixed",
+        text: "Line breaks in quests and bios now show the way you typed them.",
+        thanks: { name: "kinki", handle: "jain_n_tonic" },
+      },
+      {
         kind: "fixed",
         text: "Tags typed without commas were silently dropped. They're kept now.",
+        thanks: { name: "Sn", handle: "theonlysn" },
       },
       {
         kind: "fixed",

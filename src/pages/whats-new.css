@@ -29,9 +29,42 @@
   margin-top: var(--sp-3);
 }
 
-.release {
+.release,
+.release__body {
   display: grid;
   gap: var(--sp-3);
+}
+/* A folded release: the whole box is the tap target, so the padding moves inside it. */
+.release.panel[data-latest="false"] {
+  padding: 0;
+}
+.release__fold summary {
+  padding: var(--sp-5);
+  border-radius: var(--r-md);
+  cursor: pointer;
+  list-style: none;
+}
+.release__fold summary::-webkit-details-marker {
+  display: none;
+}
+.release__fold .release__version {
+  margin: 0;
+}
+.release__fold .release__title {
+  flex-basis: 100%;
+}
+.release__chevron {
+  flex: none;
+  transition: rotate var(--dur-base) var(--ease-out);
+}
+.release__fold[open] .release__chevron {
+  rotate: 180deg;
+}
+.release__fold[open] summary {
+  padding-bottom: var(--sp-3);
+}
+.release__body {
+  padding: 0 var(--sp-5) var(--sp-5);
 }
 /* The newest release stands out like the other highlighted things on the site. */
 .release[data-latest="true"] {
@@ -94,6 +127,24 @@
   padding-left: var(--sp-5);
   list-style: disc; /* solid bullets so each point stands out */
   font-size: var(--fs-sm); /* a step smaller than the NEW / IMPROVED / FIXED headings */
+}
+/* Whoever reported a fix gets a pill of their own. */
+.release__credit {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: 0 var(--sp-2) 0 2px;
+  background: var(--c-white);
+  color: var(--c-ink);
+  border-radius: var(--r-pill);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.release__credit svg {
+  flex: none;
+}
+.release__handle {
+  color: var(--c-ink-muted);
 }
 .release__group li::marker {
   font-size: 1.15em;

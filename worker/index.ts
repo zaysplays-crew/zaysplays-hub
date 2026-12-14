@@ -45,6 +45,8 @@ app.use("/api/*", loadMember);
 // Safety net: no one can change things more than 30 times a minute, whatever they do.
 app.use("/api/*", async (c, next) => {
   if (["GET", "HEAD", "OPTIONS"].includes(c.req.method)) return next();
+  // Turning cards over has its own limit, so browsing never eats the allowance for posting.
+  if (c.req.path === "/api/me/flips") return next();
   return limit(RULES.write)(c, next);
 });
 app.route("/api/auth", auth);

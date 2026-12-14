@@ -198,6 +198,10 @@
   gap: var(--sp-7) var(--sp-5);
   align-items: stretch;
 }
+/* Once a card's text has been opened, each card keeps its own height (see levelCards.ts). */
+.board-grid[data-held] {
+  align-items: start;
+}
 
 /* ── Gate / empty ─────────────────────────────────── */
 .gate,

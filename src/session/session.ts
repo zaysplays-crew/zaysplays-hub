@@ -29,6 +29,8 @@ export interface Session {
   /** Each of these resolves to an error message, or null when it worked. */
   addQuest: (input: NewQuestInput) => Promise<string | null>;
   removeQuest: (id: string) => Promise<string | null>;
+  /** A card was turned over to see who posted it. */
+  noteFlip: () => void;
   /** Crew only. */
   setPinned: (id: string, pinned: boolean) => Promise<string | null>;
   saveProfile: (input: ProfileInput) => Promise<string | null>;

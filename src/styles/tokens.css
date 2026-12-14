@@ -13,6 +13,7 @@
 
   --c-paper: #fff8ea;
   --c-paper-2: #f3e8cf;
+  --c-white: #fff;
   --c-ink: #1a1712;
   --c-ink-muted: #574f42;
   --c-line: #d9ccb0;
@@ -37,6 +38,20 @@
   --c-art-worm: #ff8fb0;
   --c-art-bird: #4db2ec;
   --c-art-wing: #2f8fd0;
+  --c-art-chai: #c9793a;
+  --c-art-foam: #e9b47c;
+  --c-art-sleeve: #8a5236;
+  /* A daytime sky, the city far off, and the stones under the track. */
+  --c-art-sky: #7fc4ee;
+  --c-art-sky-low: #e3f3fd;
+  --c-art-city: #9db4c6;
+  --c-art-ballast: #b8a48b;
+  /* Bare metal. */
+  --c-art-silver: #cfd6dd;
+  /* Half Century: the outfield and a willow bat. */
+  --c-art-field: #4d8b4a;
+  --c-art-wood: #e2b06a;
+  --c-art-wood-dark: #b9813f;
   /* Gold foil: the seal's rim, then the light that moves across it. */
   --c-gold-dark: #8a6a12;
   --c-gold: #c99a1e;

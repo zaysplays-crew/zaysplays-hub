@@ -1,10 +1,10 @@
 /** Login with Discord, who-am-I, profile and "delete my data". */
 import { Hono } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
-import type { BadgeKey } from "../shared/badges";
+import { DOUBLE_TAKE_FLIPS, HALF_CENTURY_LEVEL, type BadgeKey } from "../shared/badges";
 import { GUILD_ID } from "../shared/discord-config";
 import { validateProfile, validateReadIds } from "../shared/validate";
-import { syncRoleBadges, tryAward } from "./badges";
+import { countFlip, syncRoleBadges, tryAward } from "./badges";
 import {
   authorizeUrl,
   exchangeCode,
@@ -104,6 +104,11 @@ auth.get("/callback", limit(RULES.loginCallback), async (c) => {
     } catch (err) {
       console.error("badge sync failed:", err instanceof Error ? err.message : "unknown");
     }
+    // Earned once and kept. Test mode re-pops it at every login.
+    const testing = c.env.BADGE_TEST_MEMBER_ID === m.id;
+    if (testing || m.level >= HALF_CENTURY_LEVEL) {
+      await tryAward(c.env.DB, m.id, ["half-century"], { again: testing });
+    }
     await startSession(c, m.id);
     return c.redirect(syncing ? "/profile?synced=ok" : "/quests?welcome=1");
   } catch (err) {
@@ -150,6 +155,16 @@ me.put("/profile", limit(RULES.saveProfile), async (c) => {
     .bind(row.id)
     .first<MemberRow>();
   return c.json({ member: updated ? toMember(updated) : null });
+});
+
+/** A card was turned over. Counts towards a badge, so it's checked like any other change. */
+me.post("/flips", limit(RULES.cardFlip), async (c) => {
+  const row = c.get("member");
+  if (!row) return c.json({ error: "Log in first." }, 401);
+  if (!trustOfRow(row).gate.canView) return c.json({ error: "Not allowed yet." }, 403);
+  // Test mode: one turn is enough.
+  const goal = c.env.BADGE_TEST_MEMBER_ID === row.id ? 1 : DOUBLE_TAKE_FLIPS;
+  return c.json({ earned: await countFlip(c.env.DB, row.id, goal) });
 });
 
 me.get("/notifications", async (c) => {
